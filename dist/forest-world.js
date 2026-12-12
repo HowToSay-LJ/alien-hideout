@@ -112,16 +112,16 @@ export function makeForest(s,lobby=false){
    tube(g,bark,0,h*.31,0,h*.029,h*.053,h*.62,7);
    for(let i=0;i<3;i++)tube(g,i===0?deep:i===1?c:tip,0,h*(.43+i*.208),0,.012*h,h*(.26-.048*i),h*.47,8);
  }
- function oakTree(p,x,z,h,c,dead=false){
+ function oakTree(p,x,z,h,c){
    const g=group(p,x,0,z);g.rotation.y=r()*TAU;
    tube(g,bark,0,h*.31,0,h*.044,h*.084,h*.62,8);
    for(let j=0;j<5;j++){
      const a=j*TAU/5,dx=Math.cos(a),dz=Math.sin(a),y=h*(.55+r()*.18);
      limb(g,bark,[0,.37*h,0],[dx*h*.24,y,dz*h*.24],h*.037);
      limb(g,bark,[0,.12*h,0],[dx*h*.146,.04,dz*h*.146],h*.046);
-     if(!dead)ball(g,j%2?c:leaf,dx*h*.22,y+.057*h,dz*h*.22,.252*h,.24*h,.235*h);
+     ball(g,j%2?c:leaf,dx*h*.22,y+.057*h,dz*h*.22,.252*h,.24*h,.235*h);
    }
-   if(!dead)ball(g,tip,0,h*.86,0,h*.319,h*.269,h*.343);
+   ball(g,tip,0,h*.86,0,h*.319,h*.269,h*.343);
    return g;
  }
  function flowers(p,x,z,c,a=1){
@@ -245,8 +245,9 @@ export function makeForest(s,lobby=false){
  }
  const backGate='return';
  if(kind==='grove'){
-   arch('gate','通往回声岔口',2.65,-10.7,l.chosen.length===2);
-   const coords=[[-6.52,-1.95],[-.64,-4.47],[6.52,-1.95]];
+   const pair=l.stumps.length===2;
+   arch('gate','通往回声岔口',pair?0:2.65,-10.7,l.chosen.length===2);
+   const coords=pair?[[-4.4,-1.95],[4.4,-1.95]]:[[-6.52,-1.95],[-.64,-4.47],[6.52,-1.95]];
    for(const [i,sign] of l.stumps.entries()){
      const [x,z]=coords[i],g=node('stump'+i,sigils[sign]+'树桩',x,z,2.42,2.87,3.51);
      path(x,z,1.15);stump(g,sign,l.chosen.includes(sign));solid(x,z,2.42,2.42,1.4);
@@ -345,21 +346,18 @@ export function makeForest(s,lobby=false){
  }
  let tree;
  if(kind==='grown'||kind==='garden'){
-   const dead=kind==='garden'&&s.withered;
    if(kind==='grown'&&!s.finishAt)arch('gate','通往下一层',5,-9.51,true);
    const grove=group(root,-.82,0,-1.73);
    tube(grove,leaf,0,.08,0,3.41,3.74,.27,18);
    solid(-.82,-1.73,1.55,1.64,5);
-   tree=oakTree(grove,0,0,8.68,0x9cce56,dead);
-   if(!dead){
-     for(let i=0;i<12;i++){
-       const a=i*TAU/12;
-       const x=Math.sin(a)*3.04,z=Math.cos(a)*3.04;
-       ball(tree,gold,x,4.79+r()*1.18,z,.32,.36,.33,.36);
-       if(i%2===0)lamp(tree,x,3.88,z);
-     }
-     for(let i=0;i<10;i++)flowers(grove,3*Math.sin(i*TAU/10),3*Math.cos(i*TAU/10),berries[i%5],1.53);
+   tree=oakTree(grove,0,0,8.68,0x9cce56);
+   for(let i=0;i<12;i++){
+     const a=i*TAU/12;
+     const x=Math.sin(a)*3.04,z=Math.cos(a)*3.04;
+     ball(tree,gold,x,4.79+r()*1.18,z,.32,.36,.33,.36);
+     if(i%2===0)lamp(tree,x,3.88,z);
    }
+   for(let i=0;i<10;i++)flowers(grove,3*Math.sin(i*TAU/10),3*Math.cos(i*TAU/10),berries[i%5],1.53);
    if(kind==='grown')moving.push((t,age)=>{const u=Math.min(1,age/1.66);tree.scale.setScalar(.04+.96*(1-(1-u)**3)+.05*Math.sin(Math.PI*u));});
  }
  // Flatten the woodland backdrop into instanced meshes. Interactive objects keep individual hit tests.
@@ -428,5 +426,5 @@ export function makeHiker(){
    }
    tail.rotation.x=-.16-.21*amp+.13*Math.sin(t*4);
  }
- return {body,pose};
+ return {body,pose,hand:arms[1]};
 }

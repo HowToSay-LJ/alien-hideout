@@ -1,3 +1,5 @@
+import {restoreRain} from './forge-rain.js';
+import {restoreHits} from './forge-state.js';
 import {restoreGravityMoves} from './gravity-state.js';
 import {advanceTurrets,restoreTurrets,restoreRounds,TURRET_LIMIT} from './turret-state.js';
 import {restoreBeacons} from './beacon-state.js';
@@ -31,7 +33,7 @@ LOADOUTS[12]={seconds:1800,ammo:276,hints:14};
 const integer=(v,max)=>Number.isFinite(Number(v))?Math.min(max,Math.max(0,Math.floor(Number(v)))):0;
 export function freshMission(index,found=[],seed,supplySeed){return{...(index===FINALE?{campaignVersion:2,ammoDiscarded:0,precisionStarted:false,finaleTimeLimit:LOADOUTS[index].seconds}:{}),...(index>=9&&index<=11?{swarmAmmoDiscarded:0}:{}),rulesVersion:5,supplyVersion:SUPPLY_VERSION,layoutSeed:index>=6?(seed??newLayoutSeed()):0,supplySeed:index>=6?(supplySeed??newSupplySeed(0,index)):0,found:[...found],shots:0,hints:0,timeLeft:LOADOUTS[index].seconds,items:{radar:0,thermal:0},picked:[],floor:0,status:'active',reason:null,phaseMoves:{},phaseDodges:0,jamLeft:0,swarmUsed:0,swarmParticles:[],missileUsed:0,missilePicked:[],droneUsed:0,dronePicked:[],drones:[],bombUsed:0,bombPicked:[],bombLeft:0,machineUsed:0,machinePicked:[],machineLeft:0,machineShots:0,machineHits:{},machinePrecisionCaptures:0,gravityUsed:0,gravityMoves:{},turretUsed:0,turrets:[],turretRounds:[],nukeUsed:0,nukePicked:[],nukeBlasts:[],destroyedPickups:[]};}
 export function missionStarted(index,run){
- return !!(run.armoryRunId||run.found.length||run.shots||run.hints||run.picked.length||run.timeLeft<LOADOUTS[index].seconds);
+ return !!(run.armoryRunId||run.found.length||run.shots||run.thirdExtra||run.hints||run.picked.length||run.timeLeft<LOADOUTS[index].seconds);
 }
 export function restoreMission(index,total,stored){
  let s=stored&&typeof stored==='object'?stored:{};const limit=LOADOUTS[index];
@@ -50,6 +52,15 @@ export function restoreMission(index,total,stored){
  // a new challenge rolls supplies, independently of the alien layout.
  const supplySeed=s.rulesVersion>=4&&validSupplySeed?s.supplySeed:s.rulesVersion?0:undefined;
  const run=freshMission(index,found,seed,supplySeed);
+ if(s.meleeDamage)run.meleeDamage=restoreHits(s.meleeDamage,total,found);
+ if(s.mirrorCrews&&typeof s.mirrorCrews==='object'){
+   run.mirrorCrews=Object.fromEntries(Object.entries(s.mirrorCrews).filter(([id,n])=>
+     /^[a-zA-Z0-9-]{1,80}$/.test(id)&&Number.isSafeInteger(n)&&n>0&&n<=found.length*102));
+ }
+ if(s.rains?.length)run.rains=restoreRain(s.rains,STAGES[index].floors||1);
+ if(s.thirdHits)for(const [id,n] of Object.entries(s.thirdHits)){
+   if(Number.isInteger(n)&&n>0&&n<=9&&run.meleeDamage?.[id]>=10*n)(run.thirdHits??={})[id]=n;
+ }
  if(Number.isInteger(s.instrumentUses)&&s.instrumentUses>=1&&s.instrumentUses<=2)run.instrumentUses=s.instrumentUses;
  if(s.timeRescueUsed===true)run.timeRescueUsed=true;
  if(s.missCoverUsed===true)run.missCoverUsed=true;
@@ -76,7 +87,7 @@ export function restoreMission(index,total,stored){
  }
  const changedSupplies=index>=5;
  const unopened=s.rulesVersion===5&&s.status==='active'&&s.timeLeft===limit.seconds&&
-  !s.shots&&!s.hints&&!found.length&&!s.picked?.length&&!s.floor&&!s.phaseDodges&&!s.walkViews;
+  !s.shots&&!s.thirdExtra&&!s.hints&&!found.length&&!s.picked?.length&&!s.floor&&!s.phaseDodges&&!s.walkViews;
  if(s.rulesVersion&&!(changedSupplies&&unopened)){
   run.supplyVersion=Number.isInteger(s.supplyVersion)&&s.supplyVersion>=1&&s.supplyVersion<=SUPPLY_VERSION?s.supplyVersion:1;
  }
@@ -86,6 +97,10 @@ export function restoreMission(index,total,stored){
  // Earlier unlimited runs keep discoveries but start the new resource rules
  // with a full allowance. Subsequent reloads never refill a limited run.
  if([1,2,3,4,5].includes(s.rulesVersion)){
+  if(s.thirdExtra||s.thirdSpent){
+   run.thirdExtra=integer(s.thirdExtra,(limit.ammo+3)*10);
+   run.thirdSpent=integer(s.thirdSpent,9);
+  }
   run.shots=integer(s.shots,limit.ammo+(index===FINALE?FINALE_MISS_ALLOWANCE:0));run.hints=integer(s.hints,limit.hints);
   // Campaign migration happens once above; reloads never refill the timer.
   const previousSeconds=limit.seconds;
@@ -138,6 +153,50 @@ export function restoreMission(index,total,stored){
  resolveMission(index,run,total);return run;
 }
 export function remaining(index,run){if(run.practice)return{ammo:Infinity,hints:0,radar:run.practiceStock.radar,thermal:run.practiceStock.thermal};const b=LOADOUTS[index],earned=supplyStock(index,run.picked,run.supplySeed,run.supplyVersion,run.editPlan);return{ammo:Math.max(0,b.ammo-run.shots-(index>=9&&index<=11?run.swarmAmmoDiscarded||0:0)-(index===FINALE?run.ammoDiscarded||0:0)+(index===FINALE&&run.precisionStarted?FINALE_MISS_ALLOWANCE:0)),hints:index===FINALE&&run.precisionStarted?0:Math.max(0,b.hints-run.hints),radar:Math.max(0,earned.radar-run.items.radar),thermal:Math.max(0,earned.thermal-run.items.thermal)};}
+// A full unit is one first-person round or ten third-person rounds.
+// Keep the remainder in the shared run, including while another view is active.
+export function rifleAmmo(index,run,third=false){
+ const tenths=Math.max(0,remaining(index,run).ammo*10-(run.thirdSpent||0));
+ return third?tenths:Math.floor(tenths/10);
+}
+export function spendRifle(index,run,third=false){
+ if(!third)return rifleAmmo(index,run)>0&&spendResource(index,run,'shot');
+ if(run.status!=='active'||run.timeLeft<=0||rifleAmmo(index,run,true)<1)return false;
+ run.thirdSpent=((run.thirdSpent||0)+1)%10;
+ if(run.thirdSpent===0)run.shots++;
+ else run.thirdExtra=(run.thirdExtra||0)+1;
+ return true;
+}
+export function refundRifle(run,third=false){
+ if(!third){run.shots--;return;}
+ if(run.thirdSpent===0)run.shots--;
+ else run.thirdExtra--;
+ run.thirdSpent=(run.thirdSpent+9)%10;
+}
+export function noteThirdHit(run,id){
+ const paid=run.thirdHits??={};
+ paid[id]=(paid[id]||0)+1;
+}
+// Precision stages charge one full unit for a free capture or a full-strength
+// finishing hit. Count earlier chips on that visitor toward the same unit.
+export function finishPrecisionHit(run,id){
+ const n=run.thirdHits?.[id]||0;
+ if(!n)return;
+ delete run.thirdHits[id];
+ for(let i=0;i<n;i++)refundRifle(run,true);
+ run.armoryShots=(run.armoryShots||0)+n;
+}
+export function ammoMargin(index,run,total){
+ const needed=total-run.found.length;
+ const full=remaining(index,run).ammo-(run.machinePrecisionCaptures||0);
+ if(!run.thirdExtra&&!run.thirdSpent)return (full-needed)*10;
+ let units=(full-needed)*10-(run.thirdSpent||0);
+ // Several partially damaged visitors can share one full unit of ammo.
+ for(const [id,damage] of Object.entries(run.meleeDamage||{})){
+   if(!run.found.includes(+id))units+=((index>=9&&index<12)||run.precisionStarted)?(run.thirdHits?.[id]??Math.floor(damage/10)):Math.floor(damage/10);
+ }
+ return units;
+}
 export function recordSwarmCapture(index,run,id){
  if(run.found.includes(id))return false;run.found.push(id);
  // Free captures must not turn zero-error stages into spare-ammo stages.
@@ -202,7 +261,7 @@ export function spendResource(index,run,kind){
 export function spendThreadShot(index,run,ordinaryRounds){
  if(run.status!=='active' || (!run.practice && run.timeLeft<=0))return false;
  if(ordinaryRounds===0){run.armoryShots=(run.armoryShots||0)+1;return true;}
- if(ordinaryRounds!==2 || remaining(index,run).ammo<2)return false;
+ if(ordinaryRounds!==2 || rifleAmmo(index,run)<2)return false;
  run.shots+=2;run.spoolExtraRounds=(run.spoolExtraRounds||0)+1;return true;
 }
 export function machineRemaining(index,run){if(run.practice)return run.practiceStock.machine||0;return Math.max(0,(run.machinePicked||[]).filter(id=>hasMachineSupply(index,id,run.supplySeed,run.supplyVersion,run.editPlan)).length*(1+contentsBonus(run.editPlan))-(run.machineUsed||0));}
@@ -226,8 +285,8 @@ export function resolveMission(index,run,total){
  else if(run.timeLeft<=0){run.status='lost';run.reason='time';}
  // One round is needed per remaining visitor, across all floors. Equality
  // is still winnable; a miss that takes ammunition below this ends the run.
- else if(remaining(index,run).ammo-(run.machinePrecisionCaptures||0)<total-run.found.length){run.status='lost';run.reason='ammo';}
+ else if(ammoMargin(index,run,total)<0){run.status='lost';run.reason='ammo';}
  return run.status;
 }
-export function missionResult(index,run,total){const b=LOADOUTS[index],left=remaining(index,run);return{found:run.found.length,total,shots:run.shots-(run.spoolExtraRounds||0)+(run.phaseDodges||0)+(run.machineShots||0)+(run.armoryShots||0),hints:run.hints,toolsUsed:run.items.radar+run.items.thermal+(run.swarmUsed||0)+(run.missileUsed||0)+(run.droneUsed||0)+(run.bombUsed||0)+(run.nukeUsed||0)+(run.machineUsed||0)+(run.turretUsed||0)+(run.gravityUsed||0),gravityUsed:run.gravityUsed||0,turretUsed:run.turretUsed||0,machineUsed:run.machineUsed||0,nukeUsed:run.nukeUsed||0,bombUsed:run.bombUsed||0,droneUsed:run.droneUsed||0,missileUsed:run.missileUsed||0,swarmUsed:run.swarmUsed||0,radarUsed:run.items.radar,thermalUsed:run.items.thermal,ammoLeft:left.ammo,secondsUsed:run.practice?run.elapsed:Math.max(0,b.seconds-run.timeLeft),status:run.status,reason:run.reason};}
+export function missionResult(index,run,total){const b=LOADOUTS[index],left=remaining(index,run);return{found:run.found.length,total,shots:run.shots+(run.thirdExtra||0)-(run.spoolExtraRounds||0)+(run.phaseDodges||0)+(run.machineShots||0)+(run.armoryShots||0),hints:run.hints,toolsUsed:run.items.radar+run.items.thermal+(run.swarmUsed||0)+(run.missileUsed||0)+(run.droneUsed||0)+(run.bombUsed||0)+(run.nukeUsed||0)+(run.machineUsed||0)+(run.turretUsed||0)+(run.gravityUsed||0),gravityUsed:run.gravityUsed||0,turretUsed:run.turretUsed||0,machineUsed:run.machineUsed||0,nukeUsed:run.nukeUsed||0,bombUsed:run.bombUsed||0,droneUsed:run.droneUsed||0,missileUsed:run.missileUsed||0,swarmUsed:run.swarmUsed||0,radarUsed:run.items.radar,thermalUsed:run.items.thermal,ammoLeft:left.ammo,secondsUsed:run.practice?run.elapsed:Math.max(0,b.seconds-run.timeLeft),status:run.status,reason:run.reason};}
 export function formatTime(seconds){if(seconds===Infinity)return'不限';const n=Math.max(0,Math.ceil(seconds));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}

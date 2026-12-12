@@ -55,10 +55,15 @@
 #info{white-space:pre-line;line-height:1.8;color:#405e4e;font-size:14px}
 #options{margin-top:19px}#options button{flex:1;white-space:nowrap}#options button:first-child{background:var(--lime)}
 #info .row{padding:10px 12px;border-radius:12px;margin:6px 0;background:#edf2de;font-size:13px;line-height:1.65}
-.row button{font-weight:750;color:#1a653c;border-bottom:1px solid #609259;float:right}
+.row button:not(.take){font-weight:750;color:#1a653c;border-bottom:1px solid #609259;float:right}
+#gardenMessage{position:sticky;top:0;z-index:1;border-radius:10px;padding:8px 12px;font-weight:700;background:#173f35;color:#efffb8;font-size:14px}
+#gardenMessage.error{background:#8a432c;color:white}
+.row .take,#shortcuts #takeCoins{background:#ffe19b;color:#573814;font-weight:750;border:1px solid #efbc54;border-radius:10px;padding:8px 14px}
+.row .take{width:100%;margin-top:4px;font-size:14px}
+.row .take:disabled,#shortcuts #takeCoins:disabled{background:#f8f8ec;color:#627365;border-color:#d3ddce;cursor:default}
+.row .take:enabled:hover,#shortcuts #takeCoins:enabled:hover{background:#ffd574}
 #info .row strong{display:block;color:#234437}
 #info .row meter{width:100%;display:block;accent-color:#639347;margin:5px 0}
-#info .row.old{background:#efeadd}
 @media(max-height:745px){#home{padding:17px 22px 13px}.forest-title svg{width:72px}.forest-title h1{font-size:40px}.story{margin:6px 0 11px}#growth{margin:6px 0 10px}#rules{padding:7px 9px;margin:0 0 10px}#widths button{padding:4px 0}#orchard{margin-top:9px}}
 @media(max-width:960px){#task{width:225px;left:12px;top:12px;padding:12px 15px}.buttons{right:12px;top:12px;max-width:calc(100% - 258px)}.buttons button{font-size:12px;padding:8px 10px}}
 @media(pointer:coarse){#pad{display:grid}#help{display:none}#foot{right:12px;bottom:14px;justify-items:end;max-width:calc(100% - 150px)}#toast{bottom:92px}}

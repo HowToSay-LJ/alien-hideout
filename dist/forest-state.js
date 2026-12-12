@@ -5,12 +5,25 @@ export const sigils=['太阳','月牙','星星','树叶','水滴','雪花','花�
 export const landscapes=['迷途森林','初露溪谷','萤光松林','金叶山径','星雾林海'];
 export const roads=['青苔径','琥珀径','松风径','晚霞径','微光径','白桦径','蘑菇径','溪石径','月影径','星落径'];
 export const growTime=600000;
-export function widths(n){
+function checkBranches(n){
  if(!Number.isInteger(n)||n<1||n>10)throw Error('分支数应为 1 到 10。');
+}
+export function widths(n){
+ checkBranches(n);
  const w=[1];while(w.at(-1)<n)w.push(Math.min(n,w.at(-1)*2));return w;
 }
 export const puzzleCount=n=>widths(n).reduce((total,k)=>total+4+k,0);
-export const score=(n,seconds,mistakes)=>Math.max(1,100-Math.ceil(Math.max(0,seconds-22*puzzleCount(n))/5)-5*mistakes);
+export const fullTime=n=>22*puzzleCount(n);
+export function rewardRange(n){
+ checkBranches(n);
+ return {min:1+111*(n-1),max:100+1100*(n-1)};
+}
+export function score(n,seconds,mistakes){
+ const {min,max}=rewardRange(n);
+ const overtime=Math.ceil(Math.max(0,seconds-fullTime(n))/5);
+ const points=Math.max(1,Math.min(100,100-overtime-5*mistakes));
+ return min+Math.round((points-1)*(max-min)/99);
+}
 export const duration=s=>Math.max(0,Math.floor(((s.finishAt||Date.now())-s.started)/1000));
 export function formatTime(t){
  return Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
@@ -18,8 +31,9 @@ export function formatTime(t){
 const indices=n=>Array.from({length:n},(_,i)=>i);
 function makeLayer(r,k,depth){
  const all=shuffle(indices(8),r),good=all.slice(0,2);
- const stumps=shuffle(all.slice(0,3),r);
- const paths=shuffle([...good,...all.slice(3,4+Math.min(3,depth))],r);
+ const intro=depth===0;
+ const stumps=shuffle(intro?good:all.slice(0,3),r);
+ const paths=shuffle(intro?good:[...good,...all.slice(3,4+Math.min(3,depth))],r);
  const list=()=>shuffle(indices(riddles.length),r);
  const jobs=[...list(),...list(),...list()];
  const challenge=(code,sign,amount)=>({code,sign,index:0,tests:Array.from({length:amount},()=>trial(jobs.shift(),r,depth)),done:false});
@@ -50,12 +64,13 @@ export function task(s){
  if(s.failed)return ['误入枯木','从迷途森林第一层重新出发。'];
  if(s.room==='grove'){
    if(l.chosen.length===2)return ['去回声岔口','记住刚才的两个图案，走进亮起的拱门。','gate'];
-   return ['记住「'+l.good.map(i=>sigils[i]).join('、')+'」','选中这两个图案的树桩。选错会回到第一层。','stump'+l.stumps.indexOf(l.good.find(i=>!l.chosen.includes(i)))];
+   const help=s.depth===0?(l.chosen.length?'再点亮另一个树桩，拱门就会打开。':'两个树桩都要点亮，先点哪一个都可以。'):'选中这两个图案的树桩。选错会回到第一层。';
+   return ['记住「'+l.good.map(i=>sigils[i]).join('、')+'」',help,'stump'+l.stumps.indexOf(l.good.find(i=>!l.chosen.includes(i)))];
  }
  if(s.room==='cross'){
    if(allDone(l.sites))return ['两条路已相连','带上树种和露水，穿过中央的拱门。','gate'];
    const next=l.sites.find(a=>!a.done);
-   return ['找相同图案的两条路　'+doneCount(l.sites)+'/2','找出树桩上那两个图案。想不起来可以回去再看。','site'+l.paths.indexOf(next.sign)];
+   return ['找相同图案的两条路　'+doneCount(l.sites)+'/2',s.depth===0?'两条路都要走。一边取树种，一边收集露水。':'找出树桩上那两个图案。想不起来可以回去再看。','site'+l.paths.indexOf(next.sign)];
  }
  if(s.room==='trial'){
    const a=s.current;
@@ -79,8 +94,8 @@ export function interact(s,id,now=Date.now()){
  if(s.failed||s.finishAt)return message('这一局已结束。');
  const l=layer(s);
  if(s.room==='grove'){
-   if(id==='gate')return l.chosen.length===2?move(s,'cross','按记住的图案寻找两条路。'):message('先选中两个正确的树桩。');
-   if(/^stump[0-2]$/.test(id)){
+   if(id==='gate')return l.chosen.length===2?move(s,'cross','按记住的图案寻找两条路。'):message(s.depth===0?'点亮两边的树桩就能开门。':'先选中两个正确的树桩。');
+   if(/^stump[0-2]$/.test(id)&&+id.at(-1)<l.stumps.length){
      const sign=l.stumps[+id.at(-1)];
      if(l.chosen.includes(sign))return message('这个树桩已经唤醒了。');
      if(!l.good.includes(sign)){
@@ -92,7 +107,7 @@ export function interact(s,id,now=Date.now()){
  if(s.room==='cross'){
    if(id==='back')return move(s,'grove','回到原来的树桩。');
    if(id==='gate')return allDone(l.sites)?move(s,'fork','两片林地已经连通。'):message('需要树种和露水才能通行。');
-   if(/^site[0-5]$/.test(id)){
+   if(/^site[0-5]$/.test(id)&&+id.at(-1)<l.paths.length){
       const a=l.sites.find(t=>t.sign===l.paths[+id.at(-1)]);
       return a?enter(s,a):wrong(s,'这个图案不匹配，试试另一条路。');
    }

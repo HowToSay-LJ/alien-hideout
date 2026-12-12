@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import * as T from './dist/vendor/three.module.js';
+import {createItem,spendSwing,performanceScore,emptyPoints,stats,rainStock,selectItem,currentItem,tunable,press,beginTest,hitVisitor} from './dist/forge-state.js';
+import {rollRain,restoreRain,rainHits,advanceRain,makeRainView} from './dist/forge-rain.js';
+import {makeRelic} from './dist/forge-play.js';
+import {freshMission,restoreMission} from './dist/mission.js';
+import {WalkScene,Walker,connectWalkDecks,addWalkAccess} from './dist/walking.js';
+import {createWorld,disposeWorld,LEVELS} from './dist/world.js';
+import {setWorldFloor} from './dist/citadel.js';
+assert.equal(performanceScore(0,0,'rain').points,50);
+assert.equal(performanceScore(4501,1,'rain').points,43);
+assert.equal(performanceScore(60000,5,'rain').points,1);
+assert.deepEqual(tunable('rain'),['speed','life','range']);
+const test=beginTest('rain',0);
+for(const n of test.targets)assert.equal(press(test,n,3500).result?.points,test.next===10?50:undefined);
+const w={coins:40000},draft={id:'rain1',kind:'rain',ms:3000,errors:0,points:{...emptyPoints(),range:50}};
+assert.throws(()=>createItem(w,{...draft,points:{...emptyPoints(),power:50}}));
+const base=stats('rain',emptyPoints());
+assert.deepEqual(base,{life:3,power:5,range:5,speed:.5});
+const item=createItem(w,draft);
+assert.equal(item.range,10);assert.equal(item.power,5);assert.equal(item.quantity,3);
+const spare=createItem(w,{...draft,id:'spare',points:{...emptyPoints(),life:50}});
+assert.equal(rainStock(w).length,2);
+assert.equal(spare.quantity,53);
+assert.equal(spare.range,5);
+assert.throws(()=>createItem(w,{...draft,id:'spare'}));
+assert(selectItem(w,item.id));
+const ctx=new Proxy({},{get:()=>()=>{}});
+globalThis.document={createElement:()=>({getContext:()=>ctx})};
+let total=0,seed=312,first;
+const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+for(let level=0;level<LEVELS.length;level++){
+ const world=createWorld(level,1234,5678);
+ for(let floor=0;floor<(world.floors?.length||1);floor++){
+   const f=world.floors?.[floor],g=f?.group||world.group,y=f?.baseY||0;
+   setWorldFloor(world,floor);addWalkAccess(g,level===12?floor:level,y);if(f?.merged)connectWalkDecks(g,y);
+   const area=new WalkScene(g,y),actor=new Walker(area);
+   for(let j=0;j<4;j++){
+     const s=rollRain(area,actor.eye,floor,base,rand);
+     assert.equal(new Set(s.points.map(p=>p.join(','))).size,10);
+     for(const [x,h,z] of s.points)assert.equal(area.ground(x,z,area.bounds.max.y+2),h);
+     assert.equal(restoreRain([s],world.floors?.length||1).length,1);
+     first??=s;total+=10;
+   }
+ }
+ disposeWorld(world);
+}
+let run=freshMission(0);run.rains=[first];
+const scene=new T.Scene(),v=makeRainView(scene,makeRelic('rain'));
+v.draw(run.rains,0);assert.equal(scene.children[0].children.length,40);
+assert.equal(advanceRain(run,2).length,0);spendSwing(w,item.id);
+run.rains.push(structuredClone({...first,remaining:10}));spendSwing(w,item.id);
+advanceRain(run,2);run.rains.push(structuredClone({...first,remaining:10}));
+assert(spendSwing(w,item.id).broken);assert.equal(rainStock(w).length,1);assert.equal(currentItem(w),null);
+assert.equal(spare.quantity,53);assert(selectItem(w,spare.id));assert.equal(spendSwing(w,spare.id).quantity,52);
+const next=createItem(w,{...draft,id:'rain2',points:{...emptyPoints(),life:15,speed:35}});
+assert.equal(rainStock(w).length,2);
+for(let n=0;n<100;n++)createItem(w,{...draft,id:'extra'+n});
+const copy=JSON.parse(JSON.stringify(w));
+assert.equal(rainStock(copy).length,102);
+assert(selectItem(copy,spare.id));assert.equal(currentItem(copy).quantity,52);
+assert(selectItem(copy,next.id));assert.equal(currentItem(copy).quantity,18);
+assert.equal(spendSwing(copy,next.id).quantity,17);
+assert.equal(rainStock(copy).find(x=>x.id==='spare').quantity,52);
+assert.equal(next.quantity,18);assert.equal(next.speed,.675);
+run=restoreMission(0,8,JSON.parse(JSON.stringify(run)));
+assert.deepEqual(run.rains.map(s=>s.remaining),[6,8,10]);
+assert.equal(advanceRain(run,5.99).length,0);v.draw(run.rains,0);assert.equal(scene.children.length,3);
+for(const dt of [.01,2,2])assert.equal(advanceRain(run,dt).length,1);
+assert.equal(advanceRain(run,20).length,0);
+v.draw(run.rains,0);assert.equal(scene.children.length,0);
+const mock=(id,x,floor)=>{const group=new T.Group();group.position.x=x;return {id,floor,group,focus:new T.Vector3()}};
+const stacked={...first,points:Array.from({length:10},(_,i)=>[0,0,i<2?0:30+i])};
+const hits=rainHits(stacked,[mock(0,5,0),mock(1,5.01,0),mock(2,1,1)]);
+assert.equal(hits.length,1);assert.equal(hits[0].damage,10);assert.equal(hitVisitor(run,0,hits[0].damage),90);
+console.log('Rain OK: '+total+' marked points on all levels, 3 simultaneous volleys, 10s, overlap, saves, score, multi-item stock and independent uses');

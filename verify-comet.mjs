@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import * as T from './dist/vendor/three.module.js';
+import {types,stats,emptyPoints,createItem,spendSwing,usesLeft,hitVisitor,currentItem} from './dist/forge-state.js';
+import {createComets,throwAim,visitorsInReach} from './dist/forge-play.js';
+const base={kind:'comet',...stats('comet',emptyPoints())};
+assert.deepEqual(base,{kind:'comet',power:50,speed:.7,life:10,range:15});
+for(const w of Object.values(types))if(w!==types.comet&&w!==types.rain)assert(w.speed>base.speed&&w.range<15);
+const make=(id,p)=>({id,kind:'comet',ms:3000,errors:0,points:{...emptyPoints(),...p}});
+let w={coins:54321};
+const upgraded=createItem(w,make('far',{life:20,range:80}));
+assert.equal(upgraded.quantity,30);assert.equal(upgraded.range,55);assert.equal(upgraded.durability,undefined);
+const stack=createItem(w,make('basic',{speed:100}));
+assert.equal(stack.quantity,10);assert.equal(stack.range,15);
+for(let i=9;i>0;i--){
+ const result=spendSwing(w,stack.id);assert.equal(usesLeft(result),i);assert(!result.broken);
+ w=JSON.parse(JSON.stringify(w));assert.equal(currentItem(w).quantity,i);
+}
+const last=spendSwing(w,stack.id);
+assert(last.broken);assert.equal(last.quantity,0);assert.equal(currentItem(w),null);
+assert.equal(spendSwing(w,stack.id),null);assert.equal(w.forge.items.length,1);assert.equal(w.coins,54321);
+const scene=new T.Scene(),group=new T.Group(),world={group,targets:[]};
+const camera=new T.PerspectiveCamera(),walker={eye:new T.Vector3(0,1.6,0)};
+const moves=createComets(scene),mission={status:'active',floor:0,found:[]};
+const aim=throwAim(walker,camera,null);
+function add(x,y,z,wall=false){
+ const mesh=new T.Mesh(new T.BoxGeometry(.5,.45,.08),new T.MeshBasicMaterial());
+ mesh.position.set(x,y,z);group.add(mesh);group.updateMatrixWorld();
+ if(wall)return mesh;
+ const a={id:world.targets.length,group:mesh,focus:new T.Vector3(),floor:0};
+ mesh.userData.alien=a;world.targets.push(a);return a;
+}
+const behind=add(0,1.6,1),side=add(2,1.5,-2);
+const run=(sword,dt=.016)=>{
+ let callback=null;
+ moves.cast(sword,aim,mission,0);
+ for(let i=0;i<150&&!callback;i++)moves.step(dt,world,mission,(item,hits,point)=>{callback={item,hits,point};});
+ assert(callback);assert.equal(scene.children.length,0);return callback;
+};
+const empty=run(last);
+assert.equal(empty.hits.length,0);assert.equal(empty.point.z,-15);
+assert(empty.point.y<walker.eye.y);
+const far=add(0,1.45,-20);
+assert.equal(run(base).hits.length,0);
+assert.equal(run(upgraded).hits[0].a,far);
+const front=add(0,1.42,-6);
+assert.equal(visitorsInReach(world,walker,camera,0,base).length,0);
+const wall=add(0,1.55,-3,true);
+const crate=add(0,1.55,-2,true);crate.userData.pickup={id:1,picked:false};
+const guard=add(0,1.55,-4,true);guard.userData.alien={floor:1};
+assert.deepEqual(throwAim(walker,camera,{object:crate,point:new T.Vector3(.5,2,-2)}).direction,aim.direction);
+assert.equal(run(last,.05).hits[0].a,front);
+assert.equal(crate.userData.pickup.picked,false);
+assert.deepEqual(visitorsInReach(world,walker,camera,0,{kind:'spear',range:8}),[]);
+assert.deepEqual(visitorsInReach(world,walker,camera,0,{kind:'sword',range:8}).map(t=>t.a.id),[side.id]);
+guard.removeFromParent();crate.removeFromParent();wall.removeFromParent();
+const first=run(upgraded,.05);assert.equal(first.hits.length,1);assert.equal(first.hits[0].a,front);
+assert.equal(hitVisitor(mission,front.id,first.item.power),50);
+const hit=run(last,.05);assert.equal(hit.hits[0].a,front);
+assert.equal(hitVisitor(mission,front.id,hit.item.power),0);
+moves.cast(last,aim,mission,0);mission.floor=1;
+moves.step(.05,world,mission,()=>assert.fail('switched floors'));
+assert.equal(scene.children.length,0);
+console.log('Comet OK: stock, reload, depletion, last flight, drop, front only, one hit, wall and crate pass-through, melee still blocked, range, floor change and 50+50');

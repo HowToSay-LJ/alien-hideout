@@ -21,6 +21,7 @@ export function enterFinaleFloor(run,floor,ammoBudget){
   // Keep the exact-target base pool; remaining() adds a single three-round
   // reserve while this flag is set, including for existing saved campaigns.
   run.ammoDiscarded=Math.max(0,ammoBudget-run.shots-(FINALE_TOTAL-run.found.length));
+  if(run.thirdSpent)run.thirdSpent=0;
   run.precisionStarted=true;
  }
  return true;

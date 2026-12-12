@@ -1,6 +1,6 @@
 // A backup holds only this game's persistent data. It never replaces the active save.
 export const WALLET='alien-hideout-armory-v1';
-const single=new Set([WALLET,'alien-hideout-v1','alien-hideout-walk-v1','alien-hideout-play-style','alien-hideout:ring-style','alien-hideout-sound']);
+const single=new Set([WALLET,'alien-hideout-v1','alien-hideout-walk-v1','alien-hideout-play-style','alien-hideout:explore-camera','alien-hideout:ring-style','alien-hideout-sound']);
 const prefixes=['alien-hideout:workshop:','alien-hideout:special-run:','alien-hideout:ring-run:','alien-hideout:weave:'];
 export function capture(storage=localStorage){
   const keys=Object.keys(storage).filter(k=>single.has(k)||prefixes.some(prefix=>k.startsWith(prefix))).sort();

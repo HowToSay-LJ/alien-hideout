@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>锻造 · 隐星行动</title>
+<script type="importmap">{"imports":{"./forge-art.js":"./forge-art.js?v=forge-10","./forge-state.js":"./forge-state.js?v=forge-10","./forge-store.js":"./forge-store.js?v=forge-10","./save-store.js":"./save-store.js?v=forge-10"}}</script>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="forge.css?v=forge-10">
+</head>
+<body>
+<header><a class="brand" href="./?v=forge-10"><img src="./icon.svg" width="34" height="34" alt="">隐星行动</a>
+<nav><a href="./?v=forge-10">普通关</a><a href="./rings.html?v=rings-8">套环关</a><a href="./puzzles.html?v=puzzle-5">解谜关</a><a href="./forest.html?v=forest-5">种树</a><a aria-current="page" href="./forge.html?v=forge-10">锻造</a></nav>
+<div class="wallet"><b>✦</b> <span id="balance"></span></div></header>
+<main>
+<div class="title"><div><small>隐星行动　 /　 锻造工坊</small><h1>锻造</h1></div><a href="./?v=forge-10" id="back">返回普通关　↗</a></div>
+<div class="bench">
+<section id="preview" aria-label="锻造预览">
+<div id="art"></div><div class="caption"><span id="tag"></span><h2 id="name"></h2></div>
+<div id="types" role="group" aria-label="选择锻造类型"></div>
+</section>
+<section class="panel">
+<section id="intro">
+<div class="label">01　/　选择装备</div>
+<h2>选择锻造武器</h2><div id="specs"></div><div id="pattern"></div>
+<div class="info"><b>反应挑战 · 10 轮</b><p id="scopeNote"></p>
+<p><span id="scoreCap">4 秒内全对得 100 点。</span>超时每半秒扣 1 点，不足半秒按半秒算。每次点错再扣 5 点。</p></div>
+<button class="action" id="begin">开始挑战 <span>→</span></button></section>
+<section id="test" hidden>
+<div class="row"><div class="label">02　/　反应挑战</div><b id="round"></b></div>
+<div id="steps"></div>
+<div class="row meters"><span>用时 <b id="time">0.00</b> 秒</span><span>点错 <b id="errors">0</b> 次</span></div>
+<div id="cue"><span>请点数字</span><strong id="target" aria-live="polite"></strong></div>
+<div id="pads" role="group" aria-label="数字选项"><button>1</button><button>2</button><button>3</button></div>
+<div class="row lower"><span id="feedback" role="status">也可以按键盘 1、2、3</span><button id="retry">重新开始</button></div>
+</section>
+<section id="tune" hidden>
+<div class="row"><div class="label">03　/　分配锻造点</div><button id="reset">重置分配</button></div>
+<h2>剩余 <em id="left"></em> 点</h2>
+<p id="result"></p><div id="adjust"></div>
+<p class="tip" id="pointNote"></p>
+<button class="action" id="finish">完成锻造并装备 <span>✦</span></button>
+</section>
+<section id="done" hidden><div class="label">锻造完成　/　已装备</div><h2 id="success"></h2>
+<div id="finalStats"></div>
+<p class="info" id="equipNote"></p>
+<a class="action" href="./?v=forge-10&explore=third">去普通关 · 第三人称探索 <span>↗</span></a><button id="again">再锻造一件</button>
+</section>
+<div id="message" role="status" hidden></div>
+</section></div>
+<section class="bag"><div class="row"><h2>我的锻造武器 <small id="count"></small></h2><a href="./?v=forge-10&explore=third">第三人称探索 ↗</a></div>
+<p>J 切换锻造武器和狙击，C 切视角。镜像剑自动攻击，本体和分身共用耐久。其他武器用左键攻击。近战每次消耗 1 耐久，投掷剑每次消耗 1 把，随机落点剑每次消耗 1 次。</p>
+<p><a id="stockLink" href="./?v=forge-10&view=bag&explore=third">查看武器库 ↗</a></p>
+<div id="shelf"></div></section>
+</main><script type="module" src="./forge.js?v=forge-10"></script><script type="module" src="./forest-clock.js?v=forest-5"></script></body></html>

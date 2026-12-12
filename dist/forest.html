@@ -4,15 +4,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>种树 · 隐星行动</title>
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="./puzzles.css?v=puzzle-5">
-<link rel="stylesheet" href="./forest.css?v=forest-2">
+<link rel="stylesheet" href="./forest.css?v=forest-5">
 <script type="importmap">
-{"imports":{"./forest-state.js":"./forest-state.js?v=forest-2","./forest-world.js":"./forest-world.js?v=forest-2","./forest-trials.js":"./forest-trials.js?v=forest-2","./forest-store.js":"./forest-store.js?v=forest-2","./puzzle-state.js":"./puzzle-state.js?v=puzzle-5","./puzzle-paths.js":"./puzzle-paths.js?v=puzzle-5","./puzzle-keys.js":"./puzzle-keys.js?v=puzzle-5"}}
+{"imports":{"./forest-state.js":"./forest-state.js?v=forest-5","./forest-world.js":"./forest-world.js?v=forest-5","./forest-trials.js":"./forest-trials.js?v=forest-5","./forest-store.js":"./forest-store.js?v=forest-5","./puzzle-state.js":"./puzzle-state.js?v=puzzle-5","./puzzle-paths.js":"./puzzle-paths.js?v=puzzle-5","./puzzle-keys.js":"./puzzle-keys.js?v=puzzle-5"}}
 </script>
 </head>
 <body>
 <header>
  <a class="brand" href="./?v=rings-8"><img src="icon.svg" width="34" height="34" alt=""><span>隐星行动</span></a>
- <nav><a href="./?v=rings-8">普通关</a><a href="./rings.html?v=rings-8">套环关</a><a href="./puzzles.html?v=puzzle-5">解谜关</a><a href="./forest.html?v=forest-2" aria-current="page">种树</a></nav>
+ <nav><a href="./?v=rings-8">普通关</a><a href="./rings.html?v=rings-8">套环关</a><a href="./puzzles.html?v=puzzle-5">解谜关</a><a href="./forest.html?v=forest-5" aria-current="page">种树</a></nav>
  <div id="coins"><i>✦</i><strong id="balance"></strong> 金币</div>
 </header>
 <main>
@@ -27,7 +27,7 @@
   <div id="widths" aria-label="最终分支数"></div>
   <div id="growth"></div>
   <div class="toggle" aria-label="选择视角"><button data-eye="first">第一人称</button><button data-eye="third">第三人称</button></div>
-  <button id="rules" type="button"><span>✦</span><div><b>每秒存 1 到 100 金币</b><small>满 10 分钟一次到账 · 查看评分</small></div><i>›</i></button>
+  <button id="rules" type="button"><span>✦</span><div><b id="rateRange"></b><small id="maxPayout"></small></div><i>›</i></button>
   <button class="main-btn" id="begin">进入迷途森林 <b>→</b></button>
   <button id="orchard">我的树林 <span id="treeCount"></span></button>
  </section>
@@ -41,13 +41,13 @@
    <div id="watch"><span id="elapsed">00:00</span><span id="errors"></span></div>
   </article>
   <div class="buttons">
-   <button id="advice">✧ 提示</button><button id="mapBtn">路线图</button><button id="changeEye"></button>
+   <button id="advice">✧ 提示</button><button id="mapBtn">路线图</button><button id="midGarden">我的树林</button><button id="changeEye"></button>
    <button id="recenter">回到入口</button><button id="quit">退出</button>
   </div>
   <div id="crosshair"></div><div id="pin" hidden></div>
   <div id="tooltip" hidden></div>
   <div id="foot">
-   <div id="shortcuts"><button id="previous" hidden>回看树桩</button><button id="replay" hidden>重听</button><button id="interact">F 互动</button><button id="homeBtn" hidden>返回选关</button></div>
+   <div id="shortcuts"><button id="previous" hidden>回看树桩</button><button id="replay" hidden>重听</button><button id="interact">F 互动</button><button id="takeCoins" hidden>领取金币</button><button id="homeBtn" hidden>我的树林</button></div>
    <div id="help">WASD 行走　·　拖动转向　·　点击互动　·　V 切视角</div>
   </div>
   <div id="pad"><button data-key="KeyW">↑</button><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div>
@@ -55,6 +55,6 @@
  <div id="toast" role="status" hidden></div>
  <div id="loading">正在进入森林…</div>
 </main>
-<dialog id="sheet" class="panel"><div id="cap" class="eyebrow"></div><h2 id="heading"></h2><div id="info"></div><div id="options"></div></dialog>
-<script type="module" src="./forest-game.js?v=forest-2"></script>
+<dialog id="sheet" class="panel"><div id="cap" class="eyebrow"></div><h2 id="heading"></h2><div id="gardenMessage" role="status" hidden></div><div id="info"></div><div id="options"></div></dialog>
+<script type="module" src="./forest-game.js?v=forest-5"></script>
 </body></html>

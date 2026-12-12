@@ -2,6 +2,9 @@ import {WEAPONS, REWARDS, CAPTURES_PER_COIN, newWallet, applyArmory, armed, clea
 import {ELITE_WEAPONS,SUPER_WEAPONS,FUSION_WEAPONS} from './elite-weapons.js';
 import {LESSONS} from './star-academy.js';
 
+import {rainStock} from './forge-state.js';
+import {equipItem} from './forge-store.js';
+import {icon} from './forge-art.js';
 import {migrateInstruments} from './grand-stores.js';
 
 const key = 'alien-hideout-armory-v1';
@@ -22,9 +25,9 @@ function stackTimeText(counts){
   const duration=loadoutUseMs(counts);
   return duration===null?'':' · 总时长 '+duration/60000+' 分钟';
 }
-export function createArmory({open, close, playing, canSwap, toast}) {
+export function createArmory({open, close, playing, canSwap, toast, showForge=false}) {
   const requestedTab=new URLSearchParams(location.search).get('view');
-  let wallet = newWallet(), tab = ['elite','lasting','super','fusion','sell'].includes(requestedTab) ? requestedTab : 'shop', pending = false, expiring = false;
+  let wallet = newWallet(), tab = ['elite','lasting','super','fusion','sell','bag'].includes(requestedTab) ? requestedTab : 'shop', pending = false, expiring = false;
   const trigger = document.createElement('button');
   trigger.className = 'map-menu armory-trigger';
   trigger.setAttribute('aria-haspopup', 'dialog');
@@ -152,6 +155,50 @@ export function createArmory({open, close, playing, canSwap, toast}) {
       empty.textContent='暂无可出售的武器。去 D 岛寻找宝箱，获得的武器可以在这里出售。';list.append(empty);
     }
   }
+  function renderForgeStock(kind){
+    const mirror=kind==='mirror',name=mirror?'镜像剑':'随机落点剑';
+    const items=mirror?(wallet.forge?.items??[]).filter(x=>x.kind==='mirror'&&x.durability>0):rainStock(wallet);
+    if(mirror&&!items.length)return;
+    const title=document.createElement('div');
+    title.className='rain-stock-title';
+    const total=items.reduce((n,item)=>n+(mirror?item.durability:item.quantity),0);
+    title.innerHTML='<b>'+name+' · '+items.length+' 件</b><span>共剩 '+total+(mirror?' 耐久':' 次')+'</span><a href="./forge.html?v=forge-10&kind='+kind+'">继续锻造 ↗</a>';
+    list.append(title);
+    if(!items.length)return;
+    const group=document.createElement('div');
+    group.className='rain-stock-list';
+    group.setAttribute('role','group');
+    group.dataset.stock=kind;
+    group.setAttribute('aria-label',name+'，普通关探索可用');
+    list.append(group);
+    items.forEach((item,index)=>{
+      const selected=wallet.forge.selected===item.id;
+      const row=document.createElement('article');
+      row.className='armory-card rain-stock-item';
+      row.classList.toggle('equipped',selected);
+      row.innerHTML='<span class="armory-glyph">'+icon(kind)+'</span><div><h3>'+(mirror?'映月':'星雨')+' · '+name+' '+(items.length-index)+'</h3><small></small><p>普通关探索可用 · '+(mirror?'自动寻访，按 J 暂停':'每次十剑，10 秒后落地')+'</p></div>';
+      row.querySelector('small').textContent=mirror?'耐久 '+item.durability+' / '+item.life+' · 攻击 '+item.power+' · 攻速 '+item.speed+' / 秒 · 分身 '+item.copies+' 个':'剩余 '+item.quantity+' / '+item.life+' 次 · 攻速 '+item.speed+' / 秒 · 碎裂半径 '+item.range+' 米';
+      const button=document.createElement('button');
+      button.textContent=selected?'已装备 · 卸下':'装备';
+      button.disabled=pending;
+      button.onclick=async()=>{
+        if(pending)return;
+        pending=true;button.disabled=true;
+        const offset=group.scrollTop,outer=list.scrollTop;
+        try{
+          const ok=await equipItem(selected?null:item.id);
+          notice.textContent=!ok?'该件已用完，请重新选择。':selected?'已卸下'+name+'。':mirror?'已装备镜像剑，进入普通关探索自动开始。':'已装备随机落点剑，剩余 '+item.quantity+' 次。进入普通关探索即可使用。';
+        }catch{notice.textContent='保存失败，请再试一次。';}
+        finally{
+          pending=false;read();
+          const next=list.querySelector('[data-stock="'+kind+'"]');
+          if(next)next.scrollTop=offset;
+          list.scrollTop=outer;
+        }
+      };
+      row.append(button);group.append(row);
+    });
+  }
   function render() {
     refreshHud();
     if (panel.hidden) return;
@@ -189,6 +236,7 @@ export function createArmory({open, close, playing, canSwap, toast}) {
       }
       return;
     }
+    if(showForge&&tab==='bag'){renderForgeStock('rain');renderForgeStock('mirror');}
     for (const [id, w] of Object.entries(tab==='fusion'?FUSION_WEAPONS:WEAPONS)) {
       const stock = wallet.stock[id] || 0, selected = wallet.selected === id;
       const superWeapon=Object.hasOwn(SUPER_WEAPONS,id);
