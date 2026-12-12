@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的存档 · 隐星行动</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;font:15px/1.55 "Microsoft YaHei",system-ui,sans-serif;color:#243d34;background:#f2f4e9}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 6%,#e2ebcc,transparent 54%),linear-gradient(130deg,#faf9ee,#edf1e8)}
+main{max-width:795px;margin:auto;padding:clamp(18px,4.5vw,44px) 18px 45px}
+header,.brand,.top,.backup,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{gap:9px;letter-spacing:1px;font-size:20px}
+.brand svg{width:33px}
+header{margin-bottom:24px}
+h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:18px}
+.card,.hero{border-radius:20px;box-shadow:0 8px 34px #2c453811}
+.hero{padding:23px 28px;background:linear-gradient(108deg,#153a32,#305b46);color:#fffdef;position:relative;overflow:hidden}
+.orbit{position:absolute;right:-33px;top:-65px;width:270px;opacity:.42;pointer-events:none}
+.top{position:relative;z-index:1}
+small,.muted{font-size:13px;color:#5e6b60}
+#amount{font-size:clamp(29px,6vw,45px);color:#ffe5a0;letter-spacing:1px;line-height:1.35;font-variant-numeric:tabular-nums}
+.hero small{color:#e1e9d5}
+#progress{margin-top:9px;color:#eef5df;font-size:13px}
+.card{background:#fffef6;border:1px solid #daddc9;padding:18px 24px;margin-top:15px}
+#purse{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 24px;margin-top:13px}
+#purse b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+button,a{cursor:pointer;box-sizing:border-box;text-decoration:none;font:inherit;font-size:14px;font-weight:650;padding:8px 15px;border-radius:11px;border:1px solid #c3d0ba;color:#254537;background:#fcfff4}
+button:disabled{opacity:.5;cursor:default}
+button:enabled:hover,a:hover{filter:brightness(.95)}
+.primary{color:#fffdf0;background:#214b3d;border-color:#214b3d}
+.backup{gap:10px}
+.row{margin-top:12px;border-top:1px solid #e1e3d4;padding-top:12px}
+.row strong{display:block}.row small{display:block;margin-top:2px}
+#status:not(:empty){margin-top:13px;color:#276141;font-weight:650}
+#status.error{color:#a03927}
+footer{margin:14px 4px}
+@media(max-width:550px){#purse{grid-template-columns:repeat(2,1fr);gap:10px}.hero,.card{padding:16px}.orbit{width:176px;top:-39px}.row{gap:8px}.row button{padding:6px 9px}.brand{font-size:18px}}
+</style>
+<script type="module" src="./forest-clock.js?v=forest-2"></script>
+</head>
+<body><main>
+<header><strong class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3C6 3 3 13 8 23c3 6 8 13 12 14 4-1 9-8 12-14C37 13 34 3 20 3Z" fill="#203a31"/><path d="M10 16c6 0 8 3 8 8-5 0-8-3-8-8Zm20 0c-6 0-8 3-8 8 5 0 8-3 8-8Z" fill="#d7fa63"/></svg>隐星行动</strong><a href="./?v=rings-8" class="primary">返回游戏 ↗</a></header>
+<section class="hero">
+<svg class="orbit" viewBox="0 0 240 240" fill="none" stroke="#d9efa4"><circle cx="120" cy="120" r="110" stroke-dasharray="3 6"/><circle cx="120" cy="120" r="85"/><circle cx="120" cy="120" r="42"/><ellipse cx="120" cy="120" rx="117" ry="34" transform="rotate(-35 120 120)"/><circle cx="195" cy="38" r="5" fill="#fff9d6"/><path d="M120 95v50M95 120h50"/></svg>
+<div class="top"><h1>我的存档</h1><small>当前游戏 · 本机保存</small></div>
+<p><strong id="amount">读取中</strong> <small>金币</small></p>
+<p id="progress"></p></section>
+<section class="card"><h2>随身财物</h2><div id="purse"></div></section>
+<section class="card"><div class="backup"><h2>存档备份</h2><div class="actions"><button id="backup" disabled>备份当前进度</button></div></div>
+<p id="status" role="status"></p><div id="records"></div>
+</section>
+<footer class="muted">钱包和关卡进度保存在此浏览器中。清理浏览器数据前，请先下载备份，保留一份独立副本。</footer>
+</main><script type="module" src="./save-screen.js?v=rings-8"></script></body></html>

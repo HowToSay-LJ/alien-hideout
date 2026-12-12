@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星图迷宫屋 · 同桌观战</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#132c30;color:#f6f0d4;font:16px/1.5 "Microsoft YaHei",sans-serif;display:grid;place-items:center;padding:20px}main{width:min(100%,530px);background:#1c393c;border:1px solid #517475;padding:clamp(16px,4vw,32px);border-radius:16px}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:26px;margin:0}h4{font-size:20px;margin:16px 0 2px}p{margin:4px 0 12px}#status{color:#cbebbb}section{padding-bottom:18px}button{border:1px solid #6e9291;background:#24484a;color:#fff3cf;font:inherit;padding:6px 13px;border-radius:7px;margin:2px;cursor:pointer}button:disabled{opacity:.45}a{color:#b1e2da}.activity-grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:4px;margin:14px 0}.activity-grid span{display:grid;place-items:center;aspect-ratio:1.4;border-radius:4px;background:#36585a;color:#799494;font-size:20px}.activity-grid .wall{background:#132a2e;color:#233c40}.activity-grid .ship{background:#dfef9e;color:#203933}.activity-grid .goal{background:#e5ac65;color:#382a1d}footer{border-top:1px solid #496566;padding-top:12px}footer button{font-size:14px}
+</style>
+<main><header><h1>星图迷宫屋</h1><span id="status" role="status">等我入场</span></header><section id="game" aria-live="polite"></section><footer><button id="replay" hidden>看本次回放</button><button id="local">我也来玩</button><a href="./">回游戏大厅</a></footer></main>
+<script type="module">
+import {openActivity} from './activity-games.js';
+const game=document.querySelector('#game'),status=document.querySelector('#status'),replay=document.querySelector('#replay'),local=document.querySelector('#local');
+const player=location.search==='?seat=player';
+let mode=player?'player':'watch',stop,version='',record,run=0;
+function paint(){
+ for(const c of game.querySelectorAll('.activity-grid span'))c.className=({'■':'wall','◆':'ship','⚑':'goal'})[c.textContent]||'';
+ game.inert=mode==='watch'||mode==='replay';
+}
+function board(id){stop?.();open(id);}
+function open(id){stop=openActivity(game,id);paint();}
+function move(key){const b=[...game.querySelectorAll('button')].find(b=>b.textContent===key&&!b.disabled);if(b)b.click();paint();}
+function display(round){board(round.id);for(const key of round.moves)move(key);}
+game.addEventListener('click',()=>queueMicrotask(paint));
+if(player){local.hidden=true;window.startMazeRound=board;status.textContent='我正在玩';}
+board('mazeA');
+async function sync(){
+ if(mode!=='watch')return;
+ try{
+  const res=await fetch('./maze-table-round.json',{cache:'no-store'});if(!res.ok)return;
+  const data=await res.json();if(mode!=='watch')return;
+  const next=JSON.stringify(data);if(version===next)return;version=next;record=data;
+  const last=data.rounds.at(-1);if(last)display(last);
+  status.textContent=data.done?'两局已结束':last?'正在玩 · 第 '+data.rounds.length+' 局':'等我入场';replay.hidden=!data.done;
+ }catch{}
+}
+replay.onclick=async()=>{
+ const token=++run;mode='replay';replay.hidden=true;
+ for(const [i,r] of record.rounds.entries()){
+  if(run!==token)return;board(r.id);status.textContent='回放 · 第 '+(i+1)+' 局';
+  for(const key of r.moves){await new Promise(resolve=>setTimeout(resolve,550));if(run!==token)return;move(key);}
+  await new Promise(resolve=>setTimeout(resolve,1100));
+ }
+ if(run===token){mode='watch';status.textContent='回放结束';replay.hidden=false;}
+};
+local.onclick=()=>{
+ run++;
+ if(mode==='local'){mode='watch';version='';local.textContent='我也来玩';sync();return;}
+ mode='local';replay.hidden=true;local.textContent='回到观战';status.textContent='轮到你了';board('mazeB');
+};
+sync();setInterval(sync,650);
+</script></html>

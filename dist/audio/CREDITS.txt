@@ -1,0 +1,5 @@
+awp-csgo.mp3: short AWP gunshot clip, “AWP CSGO” on Myinstants.
+Source page: https://www.myinstants.com/en/instant/awp-csgo/
+Source file: https://www.myinstants.com/media/sounds/cs_go-awp-sound.mp3
+Retrieved: 2026-10-24. Original Counter-Strike: Global Offensive sound: Valve.
+Alien hit voices: original procedural audio in rifle-audio.js.

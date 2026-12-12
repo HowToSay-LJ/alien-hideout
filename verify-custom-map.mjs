@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import * as T from './dist/vendor/three.module.js';
+import {newMap,item,roomForBox,boxesOf,checkMap,supplySpecs,skills,species,CUSTOM_LEVEL} from './dist/custom-map.js';
+import {createCustomWorld} from './dist/custom-world.js';
+import {setWorldFloor} from './dist/citadel.js';
+import {registerSupplyLayout} from './dist/supplies.js';
+import {LOADOUTS,freshMission,collectSupply,remaining,spendResource,advanceTime,resolveMission} from './dist/mission.js';
+import {disposeWorld} from './dist/world.js';
+import {WalkScene} from './dist/walking.js';
+globalThis.document={createElement:()=>({getContext:()=>({fillRect(){},fillText(){}})})};
+const m=newMap(true),level=CUSTOM_LEVEL;
+m.floors=2;m.seconds=75;m.ammo=35;m.objects=m.objects.filter(o=>o.group==='prop');
+Object.keys(species).forEach((kind,i)=>m.objects.push(item('alien',kind,i-7,4,3,i%2)));
+Object.keys(skills).forEach((kind,i)=>m.objects.push(item('box',kind,i-5,-4,1,1)));
+m.limits.gravity=1;
+assert.equal(checkMap(m),'');assert.equal(roomForBox(m,'gravity'),0);assert.equal(boxesOf(m).length,10);
+assert(checkMap({...m,boxLimit:9}));assert(checkMap({...m,objects:[]}));assert(checkMap({...m,ammo:13}));
+registerSupplyLayout(level,supplySpecs(m));LOADOUTS[level]={ammo:m.ammo,seconds:m.seconds,hints:m.hints};
+const w=createCustomWorld(m),run=freshMission(level,[],0,0);
+assert.equal(w.targets.length,14);assert.equal(w.pickups.length,10);assert(w.targets.some(a=>a.phaseRing));assert(w.targets.some(a=>a.signalStar));
+for(const o of m.objects){const p=w.roots.get(o.id).getWorldPosition(new T.Vector3());assert(p.distanceTo(new T.Vector3(o.x,o.floor*80+o.y,o.z))<.001);}
+setWorldFloor(w,1);assert.equal(w.floors[0].group.visible,false);assert(w.floors[1].group.visible);
+assert(new WalkScene(w.floors[1].group,80).spawn().position.y>=80);
+for(const p of w.pickups)assert(!collectSupply(level,run,p.id));run.floor=1;
+for(const p of w.pickups){assert(collectSupply(level,run,p.id));assert(!collectSupply(level,run,p.id));}
+for(const k of Object.keys(skills))assert(spendResource(level,run,k),k);
+assert.equal(remaining(level,run).ammo,35);assert(spendResource(level,run,'shot'));assert.equal(remaining(level,run).ammo,34);
+advanceTime(run,75);assert.equal(resolveMission(level,run,14),'lost');
+run.found=w.targets.map(a=>a.id);assert.equal(resolveMission(level,run,14),'won');
+disposeWorld(w);console.log('PASS custom map geometry, fourteen visitors, two decks, ten pickup skills, limits, ammo, timer and victory.');

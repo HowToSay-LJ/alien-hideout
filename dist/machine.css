@@ -1,0 +1,6 @@
+#machineBtn{border-color:#718b9c;background:#e4edf4;color:#284b61}#machineBtn b{background:#bdd2e1;color:#244358}#machineBtn[aria-pressed=true]{background:#345b73;color:#fff4d4}
+.machine-status{order:-1;padding:9px 13px;border:1px solid #8daaba;border-radius:8px;background:#e8f1f6;color:#2c4c61;font-size:11px;font-variant-numeric:tabular-nums;text-align:center}
+.machine-hit-marker{position:fixed;z-index:21;pointer-events:none;transform:translate(-50%,-150%);border-radius:5px;padding:4px 7px;background:#274a60;color:#fff4c1;font-size:11px;box-shadow:0 2px 10px #183c422e}
+.machine-active #reticle{filter:drop-shadow(0 0 4px #f5d279)}
+.machine-active.mode-walk .walk-status{bottom:190px}
+@media(max-width:700px){.machine-status{padding:6px 9px;font-size:10px}.play-tools{grid-template-columns:repeat(5,1fr)}}

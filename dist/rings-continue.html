@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>接续套环关 · 隐星行动</title>
+<link rel="stylesheet" href="./rings.css?v=rings-1">
+<style>main{max-width:520px;margin:12vh auto;padding:30px;background:#17393c;border-radius:24px}h1{font-size:32px;margin:16px 0}p{line-height:1.9;margin:20px 0;white-space:pre-line}small{color:#b5d5cc}iframe{display:none}</style></head>
+<body><main><img src="icon.svg" width="46" height="46" alt=""><h1>接续套环关</h1><p id="info" role="status">正在核对试玩关卡和原存档…</p><small id="note"></small><br><br><a class="enter" href="./rings.html?v=rings-1" id="go" style="display:none">进入套环关 <span>↗</span></a></main>
+<script type="module">
+import {WALLET,archive,capture} from './save-store.js?v=rings-1';
+import {ringTrade,ringKey,ringInfo,ringTools} from './ring-state.js?v=rings-1';
+const info=document.getElementById('info'),go=document.getElementById('go'),note=document.getElementById('note');
+const preview='http://127.0.0.1:42923',home='http://127.0.0.1:4191';
+const show=(text,more='')=>{info.textContent=text;note.textContent=more;go.style.display='flex'};
+function ensure(value){if(!value)throw Error('套环关的记录不一致，已暂停迁移。');}
+async function transfer({chain,checkpoints}){
+ await navigator.locks.request(WALLET,async()=>{
+   const data=capture(),w=JSON.parse(data?.[WALLET]??'null');
+   ensure(w&&w.coins>0);
+   if(w.rings){show('当前存档已有套环关进度，未重复导入。');return;}
+   ensure(chain?.round===1&&chain.levels.length===10&&chain.levels[0].id==='1-1-10anwr9');
+   ensure(Number.isInteger(chain.cleared)&&chain.cleared>=3&&chain.cleared<10);
+   ensure(chain.tools.length===chain.cleared&&chain.tools.every((t,i)=>t===ringTools[i].id));
+   const levels=chain.levels.map((l,i)=>{
+     const {stage,theme,floors,count,layout,guarded,seconds,ammo,hints}=l;
+     ensure([stage,theme,floors,count,layout,guarded,seconds,ammo,hints].every(Number.isSafeInteger));
+     ensure(stage===i+1&&theme>=0&&theme<10&&floors>=1&&floors<=4&&count>=4&&count<=20&&layout>=0&&layout<=4294967295);
+     ensure(l.id==='1-'+stage+'-'+layout.toString(36)&&guarded===(i===0?0:i<4?1:i<8?2:3));
+     ensure(seconds===70+floors*24+count*6&&ammo===count+7&&hints===Math.max(2,floors));
+     return {id:l.id,stage,theme,floors,count,layout,guarded,seconds,ammo,hints,coins:stage*50};
+   });
+   const before=w.coins;
+   w.rings={round:1,levels,cleared:0,tools:[]};
+   for(const s of levels.slice(0,chain.cleared)){
+     ensure(ringTrade(w,{type:'winRing',id:s.id,found:Array.from({length:s.count},(_,i)=>i)}));
+   }
+   const updates=[];
+   for(const checkpoint of checkpoints){
+     const s=ringInfo(w.rings,checkpoint.id);
+     ensure(s&&!s.done&&!localStorage.getItem(ringKey(s.id)));
+     const {run,blocked,banked}=checkpoint;
+     const max=s.count-(blocked?s.guarded:0);
+     const valid=list=>Array.isArray(list)&&list.every(n=>Number.isInteger(n)&&n>=0&&n<max);
+     ensure(valid(run.found)&&valid(banked)&&Number.isInteger(run.floor)&&run.floor>=0&&run.floor<s.floors);
+     ensure(['active','waiting','won','lost'].includes(run.status));
+     ensure(!run.picked.length&&!run.swarmParticles.length&&!run.drones.length&&!run.turrets.length&&!run.bombLeft&&!run.machineLeft);
+     updates.push([ringKey(s.id),JSON.stringify(checkpoint)]);
+   }
+   const backup=await archive(data,'接续套环关前的原存档');
+   ensure(localStorage.getItem(WALLET)===data[WALLET]);
+   const written=[];
+   try{
+     for(const [key,value] of updates){localStorage.setItem(key,value);written.push(key);}
+     localStorage.setItem(WALLET,JSON.stringify(w));
+   }catch(error){for(const key of written)localStorage.removeItem(key);throw error;}
+   const saved=JSON.parse(localStorage.getItem(WALLET));
+   ensure(saved.rings.cleared===chain.cleared&&saved.coins===w.coins);
+   const active=checkpoints.find(c=>c.id===levels[chain.cleared].id);
+   const n=active?.blocked?active.banked.length:active?.run.found.length??0;
+   show('第 1 轮已通过 '+chain.cleared+' 关，获得 '+chain.cleared+' 件道具。\n第 '+(chain.cleared+1)+' 关已找到 '+n+' / '+levels[chain.cleared].count+' 位访客。\n原有 '+before.toLocaleString()+' 金币，加上已通关奖励 '+(w.coins-before)+' 金币，现有 '+w.coins.toLocaleString()+' 金币。',backup.name+'已备份。第 2 轮开始逐关加难。');
+ });
+}
+if(window.top===window&&location.origin===home){
+ if(JSON.parse(localStorage.getItem(WALLET)??'{}').rings){
+   show('当前存档已有套环关进度，未重复导入。');
+ }else{
+   const frame=document.createElement('iframe');
+   frame.title='试玩进度';frame.src=preview+'/ring-preview-transfer.html';
+   const timer=setTimeout(()=>{info.textContent='没有连接到试玩页，原存档未改动。';},10000);
+   const receive=async e=>{
+     if(e.origin!==preview||e.source!==frame.contentWindow||e.data?.type!=='rings-checkpoint')return;
+     clearTimeout(timer);window.removeEventListener('message',receive);frame.remove();
+     try{await transfer(e.data);}catch(error){info.textContent=error.message;}
+   };
+   window.addEventListener('message',receive);
+   document.body.append(frame);
+ }
+}
+</script></body></html>

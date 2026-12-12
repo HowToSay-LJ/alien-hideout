@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c2026">
+<title>套环关 · 隐星行动</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="./rings.css?v=rings-8">
+<script type="importmap">
+{"imports":{"./ring-powers.js":"./ring-powers.js?v=rings-8","./ring-art.js":"./ring-art.js?v=rings-8","./ring-state.js":"./ring-state.js?v=rings-8","./ring-store.js":"./ring-store.js?v=rings-8","./armory-state.js":"./armory-state.js?v=rings-8","./save-store.js":"./save-store.js?v=rings-8"}}
+</script>
+<script type="module" src="./forest-clock.js?v=forest-2"></script>
+</head>
+<body>
+<header>
+ <a href="./?v=rings-8" class="brand"><img src="icon.svg" alt="" width="36" height="36">隐星行动</a>
+ <nav><a href="./?v=rings-8">普通关</a><a href="./rings.html?v=rings-8" aria-current="page">套环关</a><a href="./puzzles.html?v=puzzle-5">解谜关</a><a href="./forest.html?v=forest-2">种树</a></nav>
+ <a class="balance" href="./save.html?v=rings-8" title="我的存档"><i aria-hidden="true">✦</i><span id="balance">读取中</span></a>
+</header>
+<main>
+ <section class="top">
+  <div><div class="meta" id="round">独立挑战</div><h1>套环关</h1><p>十关都能进。找齐每一关的访客，带上新道具去下一关。</p></div>
+  <div class="gauge"><div><span>本轮通关</span><strong id="score">0 / 10</strong></div><div id="progress"></div></div>
+ </section>
+ <p id="receipt" role="status" hidden></p>
+ <div class="layout">
+  <section class="chart">
+   <div class="chart-head"><strong>星环路线</strong><span><b>◇</b> 标记的关卡可提前探索</span></div>
+   <div class="sky">
+    <svg id="route" aria-hidden="true" viewBox="0 0 700 360" preserveAspectRatio="none"></svg>
+    <div id="levels" role="group" aria-label="选择关卡"></div>
+   </div>
+   <div id="powers" aria-label="本轮主动技能"></div>
+   <div class="guide">
+    <div><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="14" cy="14" r="10"/><path d="M7 7l14 14M14 1v5m0 16v5M1 14h5m16 0h5"/></svg><p><strong>全程禁用范围技能</strong><small>保留单个访客提示</small></p></div>
+    <div><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 13v11h20V13M2 8h24v5H2zM14 8v16M14 8C6 8 5 4 8 2S14 5 14 8C22 8 23 4 20 2S14 5 14 8Z"/></svg><p><strong>第十关随机大奖</strong><small>通关后刷新整轮地图</small></p></div>
+   </div>
+  </section>
+  <aside id="detail" aria-live="polite"><p>正在读取套环关…</p></aside>
+ </div>
+</main>
+<script type="module" src="./ring-board.js?v=rings-8"></script>
+</body></html>

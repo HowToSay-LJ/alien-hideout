@@ -1,0 +1,12 @@
+.missile-overlay{position:absolute;inset:0;z-index:16;pointer-events:none}
+.missile-frame{position:absolute;display:grid;place-items:center;padding:0;border:3px solid #ffe264;border-radius:3px;outline:2px solid #b63727;background:rgba(255,182,55,.06);box-shadow:0 0 0 5px #48211635,0 0 22px #ffcc4855;pointer-events:auto;touch-action:none;cursor:grab;color:#fff1b0;user-select:none}
+.missile-frame:active{cursor:grabbing}.missile-frame:hover{filter:none;background:rgba(255,182,55,.12)}
+.missile-frame>span{position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:5px 7px;border-radius:3px;white-space:nowrap;background:#74362a;color:#ffefb8;font-size:10px}
+.missile-frame>i{font:22px monospace;font-style:normal;text-shadow:0 1px 3px #60281c;opacity:.8}
+.missile-frame>small{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;padding:3px 8px;border-radius:3px;background:#74362a;color:#fff5d2}
+.missile-frame.locking{border-color:#faffb1;outline-color:#e15430;box-shadow:0 0 28px #ffae36aa}
+.missile-countdown{position:absolute;left:35px;bottom:105px;display:flex;align-items:center;gap:11px;padding:12px 15px;border:1px solid #e0a642;border-left:4px solid #c34832;border-radius:7px;background:#fff6dcee;color:#793c27;box-shadow:0 6px 24px #4b241a16;max-width:280px}
+.missile-countdown>strong{font:30px monospace;font-variant-numeric:tabular-nums;min-width:51px}.missile-countdown>strong small{font:12px sans-serif;margin-left:3px}.missile-countdown b{display:block;font-size:12px;margin-bottom:5px}.missile-countdown>div>span{font-size:10px;line-height:1.5}
+#missileBtn{border-color:#cf9b54;background:#fff1d8}#missileBtn b{background:#ead497;color:#6c3e2c}#missileBtn[aria-pressed=true]{background:#9b4431;color:#fff4ce}
+@media(min-width:701px) and (max-width:1350px){.mode-play .control-hints{display:none}.play-tools{margin-left:auto}}
+@media(max-width:700px){.missile-countdown{left:15px;bottom:177px;padding:8px 10px;max-width:240px}.missile-countdown>strong{font-size:24px;min-width:45px}.play-tools .fire-button{grid-column:span 1}.supply-note{flex-wrap:wrap}.missile-frame>span,.missile-frame>small{font-size:9px}}

@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>午后庭院 · 同局观战</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#172c29;color:#eff7df;font:16px/1.5 system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:16px}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:22px;margin:0}img{display:block;width:100%;margin:12px 0;border-radius:9px;background:#223c36;aspect-ratio:16/10}button,a{font:inherit;color:inherit;background:#29483e;border:1px solid #87aa8c;padding:5px 13px;border-radius:7px;text-decoration:none}</style>
+<main><header><h1>午后庭院</h1><span id="status">正在接收游戏画面</span></header><img alt="正式第一关的游戏实况"><footer><button hidden>回看这一局</button><a href="./">回游戏大厅</a></footer></main>
+<script type="module">
+const photo=document.querySelector('img'),status=document.querySelector('#status'),b=document.querySelector('button');let frames=[],replaying=false,done=false;
+async function refresh(){if(replaying||done)return;try{const res=await fetch('hall-watch-round.json',{cache:'no-store'});if(!res.ok)return;const data=await res.json();frames=data.frames;done=data.done;const last=frames.at(-1);if(last){photo.src=last.img;status.textContent=last.note;}b.hidden=!done;}catch{}}
+b.onclick=async()=>{b.hidden=true;replaying=true;for(const f of frames){photo.src=f.img;status.textContent=f.note;await new Promise(r=>setTimeout(r,1250));}replaying=false;b.hidden=false;};
+if(sessionStorage.getItem('hall-watch-seat')==='player'){
+ const frame=document.createElement('iframe');frame.title='游戏大厅';frame.src='./';
+ frame.style='position:fixed;inset:0;width:100vw;height:100dvh;border:0;background:#f7f7ed';
+ document.body.replaceChildren(frame);
+}else{refresh();setInterval(refresh,1200);}
+</script></html>

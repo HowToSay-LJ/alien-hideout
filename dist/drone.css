@@ -1,0 +1,6 @@
+#droneBtn{border-color:#81bfc8;background:#ebfbfc}#droneBtn b{background:#c2edf2;color:#306a7b}#droneBtn[aria-pressed=true]{background:#327b91;color:#fff}
+.drone-status{padding:8px 13px;max-width:min(94vw,540px);border:1px solid #8ecbd2;border-radius:8px;background:#e8fcfc;color:#27637a;font-size:11px;text-align:center}
+.placing-drone #viewport{cursor:crosshair}
+.play-bottom{flex-wrap:wrap}.supply-note{position:static;flex:0 0 100%;order:-3;justify-content:flex-end;flex-wrap:wrap}.jam-status{order:-2}.swarm-status,.drone-status{order:-1}.play-tools{flex:1 1 580px;justify-content:flex-end}.play-tools button{flex-shrink:0}
+@media(min-width:701px) and (max-width:1550px){.mode-play .control-hints{display:none}.play-tools{margin-left:auto;justify-content:flex-end}.play-tools button{padding:0 10px}.play-tools kbd{display:none}.supply-note{flex-wrap:wrap;justify-content:flex-end}}
+@media(max-width:700px){.supply-note{flex:none}.play-tools{flex:none;grid-template-columns:repeat(4,1fr)}.play-tools button{padding:0 4px;font-size:9px}.play-tools kbd{display:none}.play-tools .fire-button{grid-column:span 2}.mode-walk .walk-status{bottom:225px}.missile-countdown{bottom:215px}.drone-status{font-size:10px;padding:6px 10px}}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>解谜关 · 隐星行动</title>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="./puzzles.css?v=puzzle-5">
+<script type="importmap">
+{"imports":{
+"./save-store.js":"./save-store.js?v=rings-8","./armory-state.js":"./armory-state.js?v=rings-8","./ring-store.js":"./ring-store.js?v=rings-8",
+"./ring-powers.js":"./ring-powers.js?v=rings-8","./ring-state.js":"./ring-state.js?v=rings-8","./gold-models.js":"./gold-models.js?v=rings-8",
+"./puzzle-paths.js":"./puzzle-paths.js?v=puzzle-5","./puzzle-keys.js":"./puzzle-keys.js?v=puzzle-5","./puzzle-state.js":"./puzzle-state.js?v=puzzle-5","./puzzle-world.js":"./puzzle-world.js?v=puzzle-5","./puzzle-store.js":"./puzzle-store.js?v=puzzle-5"}}
+</script>
+<script type="module" src="./forest-clock.js?v=forest-2"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./?v=rings-8"><img src="icon.svg" width="34" height="34" alt=""><span>隐星行动</span></a>
+  <nav><a href="./?v=rings-8">普通关</a><a href="./rings.html?v=rings-8">套环关</a><a href="./puzzles.html?v=puzzle-5" aria-current="page">解谜关</a><a href="./forest.html?v=forest-2">种树</a></nav>
+  <div id="coins"><i>✦</i><strong id="balance"></strong> 金币</div>
+</header>
+<main>
+ <div id="view"><canvas id="scene" tabindex="0" aria-label="三维解谜场景，点击物件互动，拖动转动视角"></canvas></div>
+ <section id="lobby" class="panel">
+  <div class="eyebrow"><span></span> 探索计划　/　秘密机关</div>
+  <h1>解谜关</h1>
+  <div id="chapters" aria-label="选择章节"></div>
+  <div class="apart"><h2>选择连数</h2><span id="wins"></span></div>
+  <div id="lengths" aria-label="选择连数"></div>
+  <div class="apart reward"><span id="rule"></span><strong id="reward"></strong></div>
+  <div id="interval"></div>
+  <div class="toggle" aria-label="选择视角"><button data-mode="overview">全景探索</button><button data-mode="walk">第一人称</button></div>
+  <button id="start" class="main-btn">开始挑战 <b>↗</b></button>
+  <small>每次进入都会随机换图，从第一谜开始。</small>
+ </section>
+ <div id="preview"><span>地图预览</span><p>拖动旋转　·　滚轮缩放</p></div>
+ <section id="play" hidden>
+   <div id="status" class="panel">
+     <div class="apart"><span id="stage"></span><strong id="number"></strong></div>
+     <div id="steps"></div>
+     <div id="branchLine" hidden></div>
+     <h2 id="room"></h2>
+     <p id="objective" aria-live="polite"></p>
+     <div id="extra"></div>
+     <div id="keyStrip" hidden><span id="keyCount"></span><b id="keyCode"></b></div>
+     <div id="visitors">
+       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#c0ef6a" stroke="currentColor" stroke-width="1.6" d="M3 10C3 1 21 1 21 10c0 5-6 11-9 11S3 15 3 10Z"/><path fill="currentColor" d="M5.8 10q5 0 5.2 5-5-.2-5.2-5m12.4 0Q13.2 10 13 15q5-.2 5.2-5Z"/></svg>
+       <strong id="visitorCount"></strong><span id="visitorEta"></span>
+     </div>
+   </div>
+   <div class="controls">
+    <button id="hint">✧ 提示</button>
+    <button id="journal">线索簿</button>
+    <button id="mode"></button>
+    <button id="resetView">重置视角</button>
+    <button id="leave">退出</button>
+   </div>
+   <div id="marker" hidden></div><div id="reticle" hidden>＋</div>
+   <div id="tooltip" hidden></div>
+   <div id="bottom">
+     <div id="report" hidden role="status"></div>
+     <div id="belt" hidden></div>
+     <div id="keys"></div>
+   </div>
+ </section>
+ <div id="loading">正在生成地图…</div>
+</main>
+<dialog id="dialog" class="panel"><div class="eyebrow" id="tag"></div><h2 id="dialogTitle"></h2><div id="copy"></div><div id="buttons"></div></dialog>
+<script type="module" src="./puzzle-game.js?v=puzzle-5"></script>
+</body></html>

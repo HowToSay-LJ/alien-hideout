@@ -1,0 +1,50 @@
+.ring-play .ring-ready{font-weight:700;margin:9px 0;font-size:12px;line-height:1.7;color:#395c52;max-width:29em}
+.ring-play.ring-casting #reticle{filter:drop-shadow(0 0 6px #c6ff69);outline:2px solid #c6ff69;border-radius:50%;outline-offset:6px}
+.ring-play.ring-casting .supply-note{color:#174034;background:#dcff8d}
+.ring-play .ring-powers button.running{box-shadow:0 0 0 3px #274f47,0 0 18px #92facb80}
+.ring-play .ring-powers button:focus-visible{outline:3px solid #d7fa63;outline-offset:3px}
+.ring-play .ring-powers{pointer-events:auto;display:flex;gap:6px;position:absolute;bottom:31px;right:207px;z-index:3}
+.ring-play .ring-powers button{display:flex;align-items:center;gap:5px;cursor:pointer;font:650 12px/1.4 "Microsoft YaHei",sans-serif;border:1px solid #b1d6b394;border-radius:10px;box-shadow:0 3px 10px #17292524;padding:10px 9px;color:#f1fce8;background:#183b3af5}
+.ring-play .ring-powers button:hover{background:#2c6355}
+.ring-play .ring-powers kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:5px;background:#ffffff24;box-shadow:none;color:#dcff7e;border:0;font:700 13px system-ui}
+.ring-play .ring-powers b{color:#e5fa8a}
+.ring-play .ring-powers button.low{background:#803f25;border-color:#ffc897}
+.ring-play .ring-powers button.low b{color:#fff2af}
+.ring-play .ring-powers button:disabled{opacity:.55;cursor:default}
+.ring-play .ring-powers button.running{background:#a9f6eb;color:#174038;opacity:1}
+.ring-play .ring-powers button.running :is(b,kbd){color:#154035}
+@media(max-width:1060px){.ring-play .ring-powers{right:184px;bottom:30px}.ring-play .ring-powers button{font-size:11px;gap:3px;padding:9px 6px}}
+@media(max-width:850px){.ring-play .ring-powers{right:16px;bottom:89px;gap:4px}.ring-play .supply-note{bottom:134px;max-width:85vw}.ring-play .ring-powers button{padding:6px 4px;font-size:10px}.ring-play .ring-powers kbd{min-width:16px;height:16px;font-size:10px}}
+@media(max-width:480px){.ring-play .ring-powers{right:8px;bottom:83px}.ring-play .ring-powers button{padding:6px 10px}.ring-play .ring-powers button b{margin-left:6px}}
+.ring-play .ring-item{display:inline-block;background:#223e45;stroke:var(--item-color,#defe7d);stroke-width:2.45;padding:3px;vertical-align:middle;border-radius:6px;margin-right:4px;width:22px;height:22px;box-sizing:border-box}
+.special-nav .ring-link{color:#293a30;background:#d7fa63;border-color:#91ae50;box-shadow:0 2px 7px #486c2d17}
+.special-nav .ring-link:before{content:'◎';margin-right:4px}
+.mode-play .special-nav .ring-link{display:none}
+.special-nav .puzzle-link{background:#ffe09c;color:#48371e;border-color:#dcac4c}
+.special-nav .puzzle-link:before{content:'✧';margin-right:3px}
+.mode-play .special-nav .puzzle-link{display:none}
+.special-nav .forest-link{background:#c2f0cf;color:#174431;border-color:#79af7e}
+.mode-play .special-nav .forest-link{display:none}
+@media(max-width:800px){.special-nav{max-width:95vw;flex-wrap:wrap;justify-content:flex-end}}
+@media(max-width:690px){.special-nav{max-width:95vw;flex-wrap:wrap;justify-content:end}.special-nav .puzzle-link:before{display:none}}
+.ring-play [hidden]{display:none!important}
+.ring-play #missionName{font-size:clamp(17px,1.55vw,23px)}
+.ring-play .ring-task{font-size:11px;color:#296252;font-weight:700;line-height:1.5;margin:4px 0}
+.ring-play .ring-task.missing{color:#975716}
+.ring-play .ring-sealed{background:transparent;border:1px dashed #97683a}
+.ring-play .ring-reward{color:#315e33;background:#e3f8c4;padding:12px 14px;border-radius:14px;font-weight:700;line-height:1.65}
+.ring-play #leaveRingRoom{pointer-events:auto;position:absolute;z-index:4;top:78px;left:50%;transform:translateX(-50%);border:1px solid #668b62;background:#e7ff91;color:#18342c;cursor:pointer;border-radius:18px;padding:9px 18px;font:700 14px/1.4 "Microsoft YaHei",sans-serif}
+.ring-play .supply-note{white-space:normal;line-height:1.45}
+.ring-play #mapMenuBtn{width:auto;min-width:6em;padding:0 12px}
+.ring-play #missionSector{white-space:nowrap}
+.ring-play #homePanel h1{font-size:clamp(32px,5.2vw,74px)}
+.ring-play #homePanel .intro{max-width:24em}
+.ring-play #helpModal{max-height:80dvh;overflow:auto}
+.ring-play .supply-note{position:fixed;right:32px;bottom:90px;left:auto;width:fit-content;max-width:60vw;font-size:11px;text-align:right}
+.ring-play .double-layer #floorButtons{max-height:clamp(90px,calc(100dvh - 498px),300px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+@media(max-width:850px){.ring-play .supply-note{right:16px;bottom:134px;max-width:63vw;font-size:10px}}
+@media(max-height:680px){.ring-play .double-layer #floorButtons{max-height:clamp(74px,calc(100dvh - 438px),160px)}}
+@media(max-width:700px){.ring-play .double-layer #floorButtons{max-height:clamp(80px,calc(100dvh - 470px),180px)}}
+.ring-play #helpModal p{line-height:1.8}
+.ring-play #practiceExitBtn{display:inline-flex}
+@media(max-width:660px){.ring-play .ring-task{font-size:10px}.special-nav .ring-link:before{display:none}}

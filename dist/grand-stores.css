@@ -1,0 +1,19 @@
+.guide-buttons:has(#depotBtn){flex-wrap:wrap}
+.grand-store{--accent:#236159;--wash:#e2efe8;width:min(740px,94vw);max-height:88dvh;box-sizing:border-box;overflow:auto;border:1px solid #adbcac;border-radius:16px;background:#faf9f0;color:#263f33;padding:clamp(16px,3vw,28px);font:inherit}
+.grand-store.guild{--accent:#81522b;--wash:#f3e8d6}
+.grand-store::backdrop{background:#20312bb8}
+.grand-store header,.grand-store nav,.grand-store .store-purse,.grand-store .store-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grand-store header{justify-content:space-between}
+.grand-store h2,.grand-store h3{margin:0;color:var(--accent)}
+.grand-store button,.grand-store input{font:inherit;color:inherit;border:1px solid #b9c4b3;background:#fffef8;border-radius:7px;padding:6px 9px}
+.grand-store button:disabled{opacity:.55}
+.grand-store button[aria-pressed=true],.grand-store .store-actions button:first-child:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
+.grand-store .store-purse{padding:12px;background:var(--wash);border-radius:9px;margin:10px 0}
+.grand-store .store-purse b{margin-right:auto}
+.grand-store input{width:55px}
+.grand-store p{font-size:14px;line-height:1.5}
+.grand-store [data-notice]{min-height:1.5em;margin:5px 0;color:var(--accent)}
+.grand-store .store-stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:10px}
+.grand-store article{display:flex;flex-direction:column;border:1px solid #d4dccc;background:#fffef7;padding:13px;border-radius:9px}
+.grand-store article small{color:#536854}.grand-store article h3{font-size:17px;margin-top:3px}
+.grand-store article p{margin:5px 0 10px}.grand-store .store-actions{margin-top:auto}

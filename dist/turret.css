@@ -1,0 +1,11 @@
+#turretBtn{background:#deeee5;border-color:#679a85;color:#285748}
+#turretBtn b{background:#b9d8c6;color:#224b3c}
+#turretBtn[aria-pressed=true]{background:#315d50;color:#fff3cf}
+#turretStatus{position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:7px 12px;border-radius:5px;color:#fff2cd;background:#264c42ed;font:12px/1.5 system-ui;text-align:center;font-variant-numeric:tabular-nums;z-index:6;pointer-events:none}
+.turret-aim #reticle{width:78vmin;height:78vmin;border:0;border-radius:0;filter:drop-shadow(0 1px 1px #20372f);transform:translate(-50%,-50%)}
+.turret-aim #reticle:before,.turret-aim #reticle:after{position:absolute;background:linear-gradient(90deg,transparent,#d0e49d 26%,#ffe6a0 47%,transparent 49%,transparent 51%,#ffe6a0 53%,#d0e49d 74%,transparent)}
+.turret-aim #reticle:before{top:50%;left:0;right:0;height:2px}
+.turret-aim #reticle:after{top:0;bottom:0;left:50%;width:2px;background:linear-gradient(transparent,#d0e49d 26%,#ffe6a0 47%,transparent 49%,transparent 51%,#ffe6a0 53%,#d0e49d 74%,transparent)}
+.turret-aim #reticle span{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:6px;height:6px;background:#ffdd80}
+@media(max-width:700px){.turret-aim #reticle{width:88vmin;height:88vmin}#turretStatus{top:33%;max-width:85%;font-size:10px}}
+

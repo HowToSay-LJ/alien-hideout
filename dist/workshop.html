@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#233e33"><title>自定义关 · 隐星行动</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./workshop.css"></head>
+<body><header><div class="identity"><a class="back" href="./" aria-label="返回选图">←</a><img src="./icon.svg" alt=""><div><small>隐星行动</small><h1>自定义关</h1></div></div><div class="actions"><span id="saveState" role="status">已存到本机</span><button id="preview" class="primary">▶　试玩关卡</button></div></header>
+<main><section id="stage" aria-label="三维地图编辑区"><div class="map-label"><small id="floorLabel"></small><h2 id="mapTitle"></h2><span id="overview"></span></div><output id="notice" role="status"></output></section>
+<section id="dock" aria-label="地图编辑面板">
+<div class="toolrow"><nav aria-label="编辑类别"><button data-tab="prop">场景</button><button data-tab="alien">访客</button><button data-tab="box">技能箱</button><button data-tab="rules">地图与规则</button></nav><div class="views"><label>当前楼层 <select id="floor"></select></label><button id="overhead">俯视</button><button id="undo" title="撤销上一步">撤销</button></div></div>
+<div class="panels"><section id="palettePanel"><div class="line"><h3 id="paletteTitle">场景物件</h3><span class="muted" id="instruction">点选物件，再点地图放置</span></div><div id="palette" class="palette"></div><div id="boxRules" class="fields" hidden><label>本类数量 <input id="quantity" type="number" min="0"></label><label>本类上限 <input id="kindLimit" type="number" min="0"></label><small>增加数量会在当前层补放，可以逐个移动。</small></div></section>
+<section id="rulesPanel" hidden><div class="line"><h3>地图与规则</h3><select id="library" aria-label="已保存的地图"></select><button id="newMap">＋ 新建空白关</button></div><div class="fields" id="rulesFields"></div></section>
+<aside><div class="line"><h3>摆放设置</h3><button id="selectMode">选择 / 移动</button></div><label class="object-select"><select id="objectList" aria-label="选择本层物件"></select></label>
+<div class="fields transforms"><label>X <input id="x" type="number" step=".1"></label><label>Z <input id="z" type="number" step=".1"></label><label>高度 m <input id="y" type="number" min="0" max="60" step=".1"></label><label>朝向 ° <input id="angle" type="number" step="5"></label><label>大小 × <input id="scale" type="number" min=".25" max="5" step=".25"></label></div>
+<div class="line smallline"><label><input id="snap" type="checkbox" checked> 吸附表面</label><button id="move">移动到…</button><button id="remove" class="remove">删除物件</button></div></aside></div>
+<footer><span id="modeLabel"></span><span>拖动旋转 · 右键拖动平移 · 滚轮缩放</span></footer>
+</section></main><script type="module" src="./workshop.js"></script></body></html>

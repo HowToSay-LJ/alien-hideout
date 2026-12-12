@@ -1,0 +1,5 @@
+#bombBtn{border-color:#c99051;background:#fff0d8}#bombBtn b{background:#f5cd8b;color:#693b1f}#bombBtn[aria-pressed=true]{background:#93491f;color:#fff8e9}
+.bomb-status{order:-1;padding:9px 14px;border:1px solid #d49b51;border-radius:8px;background:#fff1d8;color:#6e3e20;font-size:12px;font-variant-numeric:tabular-nums;box-shadow:0 2px 12px #7d46141a}
+.bomb-active #reticle{filter:drop-shadow(0 0 5px #ffad3d)}
+@media(min-width:701px){.play-tools{flex-wrap:wrap;row-gap:6px}.play-tools #bombBtn{white-space:nowrap}}
+@media(max-width:700px){.bomb-status{font-size:10px;padding:6px 10px}.play-tools{grid-template-columns:repeat(4,1fr)}.play-tools .fire-button{grid-column:auto}}
