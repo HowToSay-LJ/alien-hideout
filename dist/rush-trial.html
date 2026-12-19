@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>无限加速剑 · 独立试玩存档</title>
+<body style="background:#112539;color:#92efff;font:20px system-ui;text-align:center;padding-top:25vh"><h1>无限加速剑</h1><p id="status">正在载入独立试玩存档…</p>
+<script type="module">
+import {newWallet} from './armory-state.js';
+import {WALLET} from './save-store.js';
+import {createItem} from './forge-state.js?v=forge-50';
+const status=document.getElementById('status');
+if(location.origin!=='http://127.0.0.1:4294'){
+ location.replace('http://127.0.0.1:4294/rush-trial.html');
+}else{
+ const key='magnet-trial-v1';
+ const old=localStorage.getItem(WALLET);
+ if(old&&!localStorage.getItem(key)){
+   status.textContent='这里已有其他存档，未覆盖。';
+ }else{
+   const wallet=old?JSON.parse(old):newWallet();
+   if(!wallet.forge?.items?.some(i=>i.id==='rush-demo'&&i.durability>0)){
+     const item=createItem(wallet,{id:'rush-demo',kind:'rush',ms:3000,errors:0,setting:'normal',points:{power:20,speed:0,life:40,range:40}});
+     
+   }
+   wallet.forge.selected='rush-demo';
+   localStorage.setItem(key,'1');
+   localStorage.setItem(WALLET,JSON.stringify(wallet));
+   location.replace('./?v=forge-50&explore=third&trial=rush');
+ }
+}
+</script></body></html>

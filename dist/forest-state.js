@@ -1,3 +1,4 @@
+import {speciesOf} from './tree-species.js';
 import {random,shuffle} from './puzzle-state.js';
 import {riddles,trial,trialAct,trialGoal} from './forest-trials.js';
 
@@ -12,8 +13,8 @@ export function widths(n){
  checkBranches(n);
  const w=[1];while(w.at(-1)<n)w.push(Math.min(n,w.at(-1)*2));return w;
 }
-export const puzzleCount=n=>widths(n).reduce((total,k)=>total+4+k,0);
-export const fullTime=n=>22*puzzleCount(n);
+export const puzzleCount=(n,species)=>widths(n).reduce((total,k)=>total+4+k+speciesOf(species).rank,0);
+export const fullTime=(n,species)=>22*puzzleCount(n,species);
 export function rewardRange(n){
  checkBranches(n);
  return {min:1+111*(n-1),max:100+1100*(n-1)};
@@ -29,22 +30,23 @@ export function formatTime(t){
  return Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
 }
 const indices=n=>Array.from({length:n},(_,i)=>i);
-function makeLayer(r,k,depth){
+function makeLayer(r,k,depth,rank){
  const all=shuffle(indices(8),r),good=all.slice(0,2);
  const intro=depth===0;
  const stumps=shuffle(intro?good:all.slice(0,3),r);
  const paths=shuffle(intro?good:[...good,...all.slice(3,4+Math.min(3,depth))],r);
  const list=()=>shuffle(indices(riddles.length),r);
  const jobs=[...list(),...list(),...list()];
- const challenge=(code,sign,amount)=>({code,sign,index:0,tests:Array.from({length:amount},()=>trial(jobs.shift(),r,depth)),done:false});
- const sites=good.map((g,i)=>challenge(i?'dew':'seed',g,2));
+ if(rank)jobs.push(...list());
+ const challenge=(code,sign,amount)=>({code,sign,index:0,tests:Array.from({length:amount},()=>trial(jobs.shift(),r,depth+Math.floor(rank/2))),done:false});
+ const sites=good.map((g,i)=>challenge(i?'dew':'seed',g,2+(i?Math.floor(rank/2):Math.ceil(rank/2))));
  const branches=indices(k).map(i=>challenge('path'+i,i,1));
  return {good,stumps,paths,chosen:[],sites,branches,planted:false};
 }
-export function newForest(n,seed,id,now=Date.now()){
+export function newForest(n,seed,id,now=Date.now(),species='watch'){ 
  const r=random(seed),stages=widths(n);
- return {n,seed,id,started:now,finishAt:0,depth:0,room:'grove',current:null,misses:0,failed:false,
-   layers:stages.map((k,i)=>makeLayer(r,k,i))};
+ return {n,seed,id,species,started:now,finishAt:0,depth:0,room:'grove',current:null,misses:0,failed:false,
+   layers:stages.map((k,i)=>makeLayer(r,k,i,speciesOf(species).rank))};
 }
 export const layer=s=>s.layers[s.depth];
 export const allDone=jobs=>jobs.every(t=>t.done);
@@ -55,7 +57,7 @@ export const roomTitle=s=>{
  if(s.room==='grove')return landscapes[s.depth];
  if(s.room==='cross')return '回声岔口';
  if(s.room==='fork')return '千枝林道';
- if(s.room==='grown')return s.finishAt?'守望之树':'新生林地';
+ if(s.room==='grown')return s.finishAt?speciesOf(s.species).name:'新生林地';
  const a=s.current;
  return a.code.startsWith('path')?roads[a.sign]:sigils[a.sign]+(a.code==='seed'?'种园':'露泉');
 };
@@ -81,7 +83,7 @@ export function task(s){
    if(allDone(l.branches))return ['种下这棵树','所有支路已经接通。点击中央的土堆，把树种和露水放进去。','soil'];
    return ['解开每条支路　'+doneCount(l.branches)+'/'+l.branches.length,'走进有编号的林道，每条路有一道小谜。','path'+l.branches.findIndex(b=>!b.done)];
  }
- if(s.room==='grown')return s.finishAt?['种树成功','十分钟后金币会自动到账。']:['新路长出来了','穿过树后的拱门，进入下一层。','gate'];
+ if(s.room==='grown')return s.finishAt?['种树成功','十分钟后剩余奖励会自动到账。']:['新路长出来了','穿过树后的拱门，进入下一层。','gate'];
 }
 function move(s,room,text){s.room=room;return {move:true,text};}
 const message=text=>({text});
@@ -135,7 +137,7 @@ export function interact(s,id,now=Date.now()){
      if(!allDone(l.branches)||!allDone(l.sites))return message('还有路没有接通。');
      l.planted=true;s.room='grown';
      if(s.depth===s.layers.length-1)s.finishAt=Math.max(now,s.started+1);
-     return {move:true,plant:true,finish:complete(s),text:s.finishAt?'守望之树长成了！':'树根铺出了一条新路。'};
+     return {move:true,plant:true,finish:complete(s),text:s.finishAt?speciesOf(s.species).name+'长成了！':'树根铺出了一条新路。'};
    }
  }
  if(s.room==='grown'&&id==='gate'&&l.planted&&s.depth+1<s.layers.length){

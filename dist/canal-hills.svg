@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 180" fill="none">
+ <defs>
+  <g id="hill"><path fill="#77ab69" d="M0 42 13 14Q21-4 28 15L39 42Z"/><path fill="#588e64" d="m22 9 3 33h14L29 17Z"/></g>
+  <g id="grass" stroke="#498459" stroke-linecap="round" stroke-width="4"><path d="m0 0-4-6m10 6 2-8m4 9 5-4"/></g>
+  <g id="berry"><path d="M-18 1C-23-19 21-20 18 0 16 10 5 24 0 24S-15 14-18 1" fill="#f95745"/><path d="M-1-12Q-15-22-22-12l14 3-7 9 14-6L9 1 7-7l13-4Q13-21 3-13l3-12-6-1Z" fill="#257450"/><path stroke="#ffe28c" stroke-width="3" stroke-linecap="round" d="M-10 3v1M0 2v1M10 3v1M-4 11v1m9-1v1"/></g>
+  <g id="fence" stroke="#fff3c7" stroke-width="5"><path d="M0 0v22M32 0v22M64 0v22M96 0v22M-4 8H100"/></g>
+ </defs>
+ <circle cx="592" cy="69" r="53" fill="#ffdd77"/><path fill="#fffdf0" d="M181 53q4-13 28-13c3-29 53-26 56-1q22-1 26 14Zm486-14q3-12 18-11c8-29 43-18 44 0 13 0 19 5 21 11Z"/>
+ <path fill="#aed5b3" d="m85 138 150-52 36 9 116-62q10-6 23 3l108 57 69-24 87 26 127-64 110 82v67H85Z"/>
+ <path fill="#80b899" d="m178 127 146-52 69 26 88-45q12-5 20 0l105 52 122-38 172 38v72H178Z"/>
+ <path fill="#b0d77d" d="M0 180q227-113 417-70t279-9q88-44 205-42v121Z"/>
+ <use href="#hill" x="327" y="61"/><use href="#hill" x="304" y="70"/><use href="#hill" x="791" y="38"/>
+ <path fill="#88c16a" d="M98 180q170-81 334-57t199-4q169-50 252-39v102Z"/>
+ <path fill="#79d9db" d="M404 112q190 14 92 36t-12 36h149q-171-9-51-36t-178-36"/>
+ <path stroke="#e2fff2" stroke-width="3" stroke-linecap="round" d="M490 165h33m-27 7h12m35-38h24"/>
+ <g transform="translate(663 50)">
+  <path d="m-24 63 10-58H15l9 55Z" fill="#fff1ce"/><path d="m2 60 4-60 11 12 8 50" fill="#e0bc88"/>
+  <path fill="#c95536" d="M-22 12 0-9l22 21Z"/><path fill="#755133" d="M-12 64V48q6-11 12 0v16Z"/>
+  <g transform="translate(0 16) rotate(28)" fill="#fff9ed" stroke="#98563c" stroke-width="2">
+   <path id="blade" d="M0 0v-49h11v33H0Z"/><use href="#blade" transform="rotate(90)"/><use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(270)"/><circle r="5" fill="#ffc54b"/>
+  </g>
+ </g>
+ <use href="#fence" transform="translate(700 90) rotate(-5)"/><use href="#fence" transform="translate(260 112) rotate(5)"/>
+ <path fill="#67a758" d="M0 180q261-93 449 0m153 0q95-70 282-80v80Z"/>
+ <g transform="translate(388 136)">
+  <ellipse rx="54" ry="9" cy="37" fill="#366c44" opacity=".5"/>
+  <path d="M-25 27Q-24-14 0-14q26 0 26 41-23 17-51 0" fill="#19493f"/>
+  <path d="M-39-25Q-36-58 0-58t38 33Q35 8 0 16-35 8-39-25" fill="#19493f"/>
+  <path fill="#d6f680" d="M-24-23Q-11-22-6-9q-15 1-18-14m48 0Q11-22 6-9q15 1 18-14"/>
+  <path fill="#ffc35b" d="M-34-36q5-34 31-34t31 34"/><path stroke="#d46a3d" stroke-width="9" d="M-32-44h59"/>
+  <ellipse cx="-2" cy="-36" rx="53" ry="8" fill="#ffde85"/>
+  <use href="#berry" transform="translate(22 20) rotate(14) scale(.83)"/>
+  <path stroke="#286659" stroke-width="9" stroke-linecap="round" d="m-21 10 18 17m27-16 9 12"/>
+ </g>
+ <use href="#grass" x="298" y="155"/><use href="#grass" x="668" y="166"/><use href="#grass" x="792" y="139"/>
+ <use href="#berry" transform="translate(731 147) rotate(-17)"/><use href="#berry" transform="translate(763 157) rotate(12) scale(.74)"/>
+ <use href="#berry" transform="translate(232 162) rotate(-15) scale(.66)"/>
+ <path d="M508 21q6-3 13 3 2-7 10-7m-36 17q6-3 12 2 2-6 9-6" stroke="#407c67" stroke-width="3" stroke-linecap="round"/>
+</svg>

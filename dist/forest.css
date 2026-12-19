@@ -68,3 +68,23 @@
 @media(max-width:960px){#task{width:225px;left:12px;top:12px;padding:12px 15px}.buttons{right:12px;top:12px;max-width:calc(100% - 258px)}.buttons button{font-size:12px;padding:8px 10px}}
 @media(pointer:coarse){#pad{display:grid}#help{display:none}#foot{right:12px;bottom:14px;justify-items:end;max-width:calc(100% - 150px)}#toast{bottom:92px}}
 @media(max-width:700px){#home{bottom:10px;top:auto;transform:translateX(-50%);left:50%;padding:14px 18px;max-height:72%;width:min(94%,420px)}.forest-title svg{width:55px}.forest-title h1{font-size:28px;margin:0}.forest-title .eyebrow,#legend,#help{display:none}.story{font-size:12px;line-height:1.45;margin:4px 0 10px}#widths{gap:4px;margin-top:4px}#widths button{padding:3px 0;font-size:13px}#growth{margin:5px 0}#rules{padding:6px 10px;margin:5px 0 9px}#home .toggle{margin-bottom:6px}#rules small{font-size:11px}#begin{padding:9px 14px}#orchard{margin-top:6px}#task{width:49%;top:7px;left:7px;padding:9px 11px;border-radius:13px}#place{font-size:16px}#goal{font-size:13px}#instruction,#sub,#task .apart,#watch{font-size:11px}#watch{padding-top:5px;margin-top:6px}#bars{margin:5px 0}.buttons{right:7px;top:7px;max-width:45%;gap:4px}.buttons button,#shortcuts button{font-size:11px;padding:7px 9px}#toast{font-size:12px}}
+#speciesBtn{display:flex;align-items:center;text-align:left;gap:9px;width:100%;margin:6px 0 13px;padding:7px 10px;border-radius:14px;background:#e4eed9;border:1px solid #bbd2ab;color:#1e4536}
+#speciesBtn strong{margin-left:auto;font-size:13px;white-space:nowrap}
+#speciesBtn small,.tree-option small{display:block;font-size:12px;color:#466254;margin-top:3px}
+#speciesBtn:hover,.tree-option:hover{filter:brightness(.96)}
+#treeIcon,.tree-option svg{display:block;width:48px;height:50px;flex-shrink:0}
+#treeIcon svg{width:100%;height:100%}
+#sheet:has(.tree-grid){width:min(575px,95%);max-height:90vh;overflow:auto;padding:20px}
+.tree-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tree-option{position:relative;text-align:left;display:flex;align-items:center;gap:8px;padding:10px 9px;background:#f2f4e8;border-radius:13px;border:2px solid transparent;color:#1a4434;line-height:1.45}
+.tree-option b{font-size:15px}
+.tree-option[aria-pressed=true]{background:#e2f5c3;border-color:#438258}
+.tree-option:last-child{grid-column:1/-1}
+.tree-option em{font-size:12px;font-style:normal;color:#656334}
+#growth{line-height:1.65}
+#treeCount.ready,#midGarden.ready{background:#ffe090;color:#613e0a;box-shadow:inset 0 0 0 1px #ecb849}
+#rules{display:flex}
+#rules b{line-height:1.45}
+#sheet #options{margin-top:12px}
+@media(max-width:500px){.tree-option{flex-direction:column;text-align:center;gap:3px;padding:6px 2px}.tree-option svg{width:36px;height:36px}.tree-option:last-child{flex-direction:row;justify-content:center;gap:12px}.tree-option small{font-size:11px}#speciesBtn{padding:4px 7px;margin:2px 0 8px}}
+

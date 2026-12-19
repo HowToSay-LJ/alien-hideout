@@ -35,6 +35,8 @@ export function freshMission(index,found=[],seed,supplySeed){return{...(index===
 export function missionStarted(index,run){
  return !!(run.armoryRunId||run.found.length||run.shots||run.thirdExtra||run.hints||run.picked.length||run.timeLeft<LOADOUTS[index].seconds);
 }
+import {restoreFactories} from './factory-state.js';
+import {restoreRush} from './rush.js';
 export function restoreMission(index,total,stored){
  let s=stored&&typeof stored==='object'?stored:{};const limit=LOADOUTS[index];
  if(index===FINALE&&s.rulesVersion&&s.campaignVersion!==2){
@@ -52,10 +54,27 @@ export function restoreMission(index,total,stored){
  // a new challenge rolls supplies, independently of the alien layout.
  const supplySeed=s.rulesVersion>=4&&validSupplySeed?s.supplySeed:s.rulesVersion?0:undefined;
  const run=freshMission(index,found,seed,supplySeed);
+ if(s.factories)run.factories=restoreFactories(s.factories,s.floor??0);
+ if(s.rushBlades)run.rushBlades=restoreRush(s.rushBlades);
  if(s.meleeDamage)run.meleeDamage=restoreHits(s.meleeDamage,total,found);
+ if(s.jiangDefeats&&typeof s.jiangDefeats==='object'){
+   run.jiangDefeats=Object.fromEntries(Object.entries(s.jiangDefeats).filter(([id,n])=>
+     /^[a-zA-Z0-9-]{1,80}$/.test(id)&&Number.isSafeInteger(n)&&n>0&&n<=found.length));
+ }
+ for(const [id,d] of Object.entries(s.magnetArmies??{})){
+   if(!/^[a-zA-Z0-9-]{1,80}$/.test(id)||!Array.isArray(d?.counts)||d.counts.length!==6||!d.counts.every(n=>Number.isInteger(n)&&n>=0&&n<=512)||!Number.isSafeInteger(d.scrap)||d.scrap<0||!Number.isInteger(d.pick)||d.pick<0||d.pick>5)continue;
+   const turrets=Array.isArray(d.turrets)?d.turrets.filter(p=>Array.isArray(p)&&p.length===4&&p.every(Number.isFinite)).slice(0,d.counts[2]):[];
+   (run.magnetArmies??={})[id]={counts:d.counts,pick:d.pick,scrap:d.scrap,auto:!!d.auto,turrets,wind:Math.max(0,Math.min(16,+d.wind||0)),order:Math.max(0,Math.min(18,+d.order||0))};
+ }
  if(s.mirrorCrews&&typeof s.mirrorCrews==='object'){
    run.mirrorCrews=Object.fromEntries(Object.entries(s.mirrorCrews).filter(([id,n])=>
      /^[a-zA-Z0-9-]{1,80}$/.test(id)&&Number.isSafeInteger(n)&&n>0&&n<=found.length*102));
+   for(const [id,size] of Object.entries(run.mirrorCrews)){
+     const swings=s.mirrorSwings?.[id];
+     if(Array.isArray(swings)){
+       (run.mirrorSwings??={})[id]=swings.slice(0,size).map(n=>Number.isInteger(n)&&n>=0&&n<10?n:0);
+     }
+   }
  }
  if(s.rains?.length)run.rains=restoreRain(s.rains,STAGES[index].floors||1);
  if(s.thirdHits)for(const [id,n] of Object.entries(s.thirdHits)){

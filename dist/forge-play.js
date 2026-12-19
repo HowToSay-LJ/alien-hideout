@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.js';
+import {chickenModel} from './chicken.js';
 import {makeHiker} from './forest-world.js';
 import {types,reachOf} from './forge-state.js';
 
@@ -11,7 +12,7 @@ const unblocked=o=>{
 // and the offset of the third-person camera must not change the rear boundary.
 export function visitorsInReach(world,walker,camera,floor,item){
  const eye=walker.eye,range=reachOf(item),pattern=types[item.kind].pattern;
- if(pattern==='throw'||pattern==='rain'||pattern==='mirror')return [];
+ if(pattern==='throw'||pattern==='rain'||pattern==='mirror'||pattern==='summon')return [];
  const forward=camera.getWorldDirection(new T.Vector3()).setY(0).normalize();
  const candidates=[],ray=new T.Raycaster();
  for(const a of world.targets){
@@ -24,7 +25,7 @@ export function visitorsInReach(world,walker,camera,floor,item){
      // A constant-width lane, not a widening cone.
      const side=aim.x*forward.z-aim.z*forward.x;
      if(along<=0||Math.abs(side)>.24)continue;
-   }else if(pattern==='sweep'&&along < -1e-7)continue;
+   }else if((pattern==='sweep'||pattern==='rush')&&along < -1e-7)continue;
    candidates.push({a,aim:aim.normalize(),point,distance});
  }
  const group=world.floors?.[floor]?.group||world.group;
@@ -55,7 +56,7 @@ function makeTrail(scene){
    const {color,pattern}=types[kind];
    extent=range;root.rotation.y=-yaw;material.color.set(color);
    line.visible=pattern==='thrust';arc.visible=!line.visible;
-   segments=pattern==='spin'?96:48;
+   segments=pattern==='rush'||pattern==='spin'||pattern==='magnet'?96:48;
  }
  function show(position,phase){
    root.visible=!!phase;
@@ -77,10 +78,91 @@ function makeTrail(scene){
 }
 
 export function makeRelic(kind){
+ if(kind==='chicken')return chickenModel();
  const root=new T.Group(),a=types[kind],isLong=kind==='spear',heavy=kind==='great';
  function part(geo,color,y,glow=0){
    const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,flatShading:true,emissive:color,emissiveIntensity:glow,roughness:.38,metalness:.32}));
    m.position.y=y;root.add(m);return m;
+ }
+ if(kind==='factory'){
+   part(new T.BoxGeometry(.4,.42,.69),0x243956,.21);
+   part(new T.BoxGeometry(.45,.18,.58),0xe69630,.28);
+   part(new T.CylinderGeometry(.055,.072,.44,8),0x20344a,-.08);
+   const tube=part(new T.CylinderGeometry(.135,.19,.67,8),0x536f81,.23);
+   tube.rotation.x=Math.PI/2;tube.position.z=-.46;
+   const core=part(new T.CylinderGeometry(.103,.103,.05,8),0x68ffce,.23,1);
+   core.rotation.x=Math.PI/2;core.position.z=-.8;
+   for(let i=-1;i<=1;i++)part(new T.BoxGeometry(.29,.07,.055),0x6bffda,.44,.7).position.z=.15*i;
+   return root;
+ }
+ if(kind==='magnet'){
+   part(new T.CylinderGeometry(.048,.058,1.34,10),0x273958,.44);
+   for(const y of [-.2,.19,.64])part(new T.CylinderGeometry(.078,.078,.075,10),0xffa32c,y,.3);
+   part(new T.BoxGeometry(.92,.46,.41),0x223758,1.02);
+   for(const s of [-1,1]){
+     part(new T.BoxGeometry(.16,.53,.48),0x91bbce,1.02).position.x=s*.45;
+     part(new T.BoxGeometry(.06,.48,.43),0xffaf37,1.02,.5).position.x=s*.29;
+     const core=part(new T.OctahedronGeometry(.19),0x44ffff,1.02,1);core.position.z=s*.22;
+   }
+   return root;
+ }
+ if(kind==='bow'){
+   const rod=(ax,ay,bx,by,r,c)=>{
+     const m=part(new T.CylinderGeometry(r,r,Math.hypot(bx-ax,by-ay),6),c,(ay+by)/2,.65);
+     m.position.x=(ax+bx)/2;m.rotation.z=-Math.atan2(bx-ax,by-ay);
+   };
+   for(const s of [-1,1]){
+     rod(0,0,-.12,s*.43,.045,0xffc55e);
+     rod(-.12,s*.43,-.46,s*.82,.038,0x69f7ff);
+     rod(-.46,s*.82,-.65,0,.008,0xaefbff);
+     const crystal=part(new T.OctahedronGeometry(.115),0xa795ff,s*.39,.7);
+     crystal.position.x=-.1;crystal.scale.y=1.9;crystal.rotation.z=s*.55;
+   }
+   rod(-.7,0,.42,0,.015,0x8dfaff);
+   const tip=part(new T.ConeGeometry(.076,.23,5),0xffde7d,0,.85);
+   tip.rotation.z=-Math.PI/2;tip.position.x=.46;
+   part(new T.OctahedronGeometry(.11),0x82ffff,0,1);
+   root.rotation.y=Math.PI/2;return root;
+ }
+ if(kind==='dragon'){
+   part(new T.CylinderGeometry(.05,.032,1.07,10),0x18413b,.35);
+   for(const h of [-.14,.1,.75,.84])part(new T.CylinderGeometry(.074,.074,.04,10),0xffc85b,h,.4);
+   part(new T.OctahedronGeometry(.15),0x58ffce,1.06,.8).scale.y=1.45;
+   for(const [i,c] of [0xffd349,0x74ff84,0x52dfff,0xff6538,0xe59a50].entries()){
+     const gem=part(new T.IcosahedronGeometry(.059),c,.86+Math.abs(i-2)*.075,.85);
+     gem.position.x=.11*(i-2);
+   }
+   for(const sign of [-1,1]){
+     const horn=part(new T.ConeGeometry(.055,.38,7),0xffbf56,1.17,.36);
+     horn.position.x=.19*sign;horn.rotation.z=sign*.42;
+   }
+   return root;
+ }
+ if(kind==='wand'){
+   part(new T.CylinderGeometry(.043,.028,.98,8),0x53287c,.33);
+   for(const y of [-.12,.06,.74])part(new T.CylinderGeometry(.06,.06,.055,8),0xffcf69,y,.45);
+   for(const side of [-1,1]){
+     const ring=part(new T.TorusGeometry(.21,.018,8,36),side>0?0x55eeff:0xffbf68,.99,.8);
+     ring.rotation.x=side*.88;
+   }
+   part(new T.OctahedronGeometry(.115),0xba72ff,.99,1.2).scale.y=1.75;
+   return root;
+ }
+ if(kind==='jiang'){
+   part(new T.CylinderGeometry(.038,.054,.86,8),0x342443,.31);
+   for(const h of [-.11,.64,.74])part(new T.CylinderGeometry(.068,.068,.065,10),0xffbd51,h,.22);
+   const hoop=part(new T.TorusGeometry(.185,.027,6,20),0xffbc51,.945,.45);
+   hoop.rotation.y=.25;
+   part(new T.OctahedronGeometry(.13),0x50ffe7,.945,.86).scale.y=1.45;
+   return root;
+ }
+ if(kind==='rush'){
+   for(const s of [-1,1]){
+     const edge=part(new T.OctahedronGeometry(1),0x4dffa7,.57,.82);
+     edge.scale.set(.055,.48,.04);edge.position.x=.24*s;edge.rotation.z=-s*.48;
+     const spark=part(new T.OctahedronGeometry(1),0xf6ffa4,1.12,.9);
+     spark.scale.set(.028,.19,.02);spark.position.x=.21*s;spark.rotation.z=-s*.28;
+   }
  }
  if(kind==='mirror'){
    for(const sign of [-1,1]){
@@ -189,6 +271,31 @@ export function createComets(scene){
  return {cast,step,clear};
 }
 export function createExplorer(scene){
+ const mount=chickenModel();mount.visible=false;
+ const plane=new T.Group(),wings=[],jets=[],fans=[];
+ mount.add(plane);
+ function part(parent,geometry,color,x,y,z,w,h,d,glow=false){
+   const material=glow?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,roughness:.42});
+   const m=new T.Mesh(geometry,material);
+   m.position.set(x,y,z);m.scale.set(w,h,d);parent.add(m);return m;
+ }
+ const oval=new T.SphereGeometry(1,16,10),box=new T.BoxGeometry();
+ for(const sign of [-1,1]){
+   const wing=new T.Group();plane.add(wing);wing.position.set(.22*sign,.08,0);wings.push(wing);
+   for(let i=0;i<4;i++){
+     const feather=part(wing,oval,i%2?0xffac18:0xffdf40,sign*(.46-i*.055),.01,-.13+i*.115,.62-i*.055,.07,.115);
+     feather.rotation.y=-sign*(.14+i*.05);
+   }
+   part(wing,oval,0xef4026,sign*1,.035,.025,.18,.07,.13);
+   part(wing,oval,0x28476b,sign*.63,-.06,-.04,.14,.15,.34);
+   const fan=new T.Group();wing.add(fan);fan.position.set(sign*.63,-.06,-.39);fans.push(fan);
+   part(fan,box,0xe8fcff,0,0,0,.055,.6,.024);
+   part(fan,oval,0xff5020,0,0,-.02,.075,.08,.065);
+   jets.push(part(wing,oval,0x5defff,sign*.63,-.06,.33,.09,.09,.2,true));
+   part(plane,oval,0xf14722,sign*.2,.14,.47,.29,.05,.12).rotation.z=sign*.35;
+ }
+ part(plane,oval,0xff9c12,0,.26,.49,.05,.23,.11);
+ const exhaust=part(plane,oval,0xff6720,0,.02,.67,.16,.15,.38,true);
  const actor=makeHiker(),ray=new T.Raycaster(),right=new T.Vector3();
  const inHand=new T.Group(),near=new T.Group(),models={};
  for(const kind in types){
@@ -196,17 +303,73 @@ export function createExplorer(scene){
    models[kind]=[model,second];inHand.add(model);near.add(second);
  }
  actor.hand.add(inHand);inHand.position.set(.07,-.6,-.04);
- scene.add(actor.body,near);actor.body.visible=near.visible=false;
+ scene.add(actor.body,near,mount);actor.body.visible=near.visible=false;
  const trail=makeTrail(scene);
  let traveled=0,animEnd=0,animDuration=0,lastKind='';
  function swing(kind,now,delay,range=types[kind].range,yaw=0){
    lastKind=kind;animDuration=Math.min(kind==='orbit'?.68:.53,delay*.92/1000);animEnd=now*.001+animDuration;
    trail.begin(kind,range,yaw);
  }
- function frame(camera,walker,direction,third,kind,now,yaw){
+ function frame(camera,walker,direction,third,kind,now,yaw,seat=null,bird=null){
+   mount.visible=false;
+   if((bird?.ride||bird?.plane)&&walker){
+     plane.visible=!!bird.plane;
+     mount.visible=true;mount.position.copy(walker.position);
+     mount.position.y+=.58+Math.sin(now*12)*.044;
+     mount.rotation.set(walker.grounded?0:-.21,-yaw,Math.sin(now*10)*.07);
+     mount.scale.set(1.34+bird.charge*.1,1.32+bird.charge*.036,1.85+bird.charge*.095);
+     if(bird.plane){
+       const flap=bird.landing?.08:bird.boost?.21:.36;
+       mount.scale.set(2.25,1.65,2.38);
+       mount.position.y+=.16;
+       mount.rotation.set(bird.boost?-.12:.04,-yaw,bird.bank);
+       wings.forEach((wing,i)=>{
+         wing.rotation.z=(i?1:-1)*(.1+flap*Math.sin(now*(bird.boost?24:13)));
+         fans[i].rotation.z=now*(bird.boost?60:34);
+         jets[i].scale.z=(bird.boost?.46:.17)+Math.sin(now*31)*.04;
+       });
+       exhaust.visible=bird.boost;exhaust.scale.z=.46+.09*Math.cos(now*30);
+     }
+     seat={age:5,settle:0,time:now,anchor:mount.position.clone().add(new T.Vector3(0,bird.plane?.64:.49,0)),side:new T.Vector3(Math.cos(yaw),0,Math.sin(yaw))};
+   }
    actor.body.visible=false;near.visible=false;
    if(!walker){trail.show(null,0);animEnd=0;return;}
    const eye=walker.eye;camera.position.copy(eye);
+   actor.ride(0);
+   if(seat?.mech){
+     actor.body.visible=seat.boarding&&seat.f<.92;
+     actor.body.position.copy(seat.origin);actor.body.rotation.y=seat.y+Math.PI;
+     actor.pose(seat.time,{distance:seat.f*3,grounded:true,speed:1});
+     actor.ride(seat.f);inHand.visible=false;trail.show(null,0);
+     const focus=seat.base.clone().addScaledVector(up,seat.boarding?1.92:2.75);
+     const offset=seat.boarding?new T.Vector3(-4.6,1.5,-6.1).applyAxisAngle(up,seat.y):direction.clone().multiplyScalar(-8.3).addScaledVector(up,2.2);
+     const distance=offset.length();offset.normalize();
+     ray.set(focus,offset);ray.far=distance+.2;
+     const block=ray.intersectObjects(walker.scene.near(focus.x,focus.z,10).map(o=>o.object),false).find(h=>unblocked(h.object));
+     camera.position.copy(focus).addScaledVector(offset,block?Math.max(.2,block.distance-.22):distance);
+     camera.lookAt(seat.boarding?focus:focus.addScaledVector(direction,1.8));return;
+   }
+   if(seat){
+     const smooth=x=>{x=T.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
+     const off=smooth((seat.settle-.5)/.5);
+     const jump=smooth((seat.age-1.9)/1.65),sit=smooth((seat.age-2.75)/.8)*(1-off);
+     const origin=walker.position.clone().lerp(seat.anchor,jump);
+     origin.y+=Math.sin(jump*Math.PI)*1.36-.45*jump;
+     origin.addScaledVector(seat.side,-Math.sin(jump*Math.PI)*.72);
+     origin.lerp(walker.position,off);
+     origin.addScaledVector(seat.side,-.45*Math.sin(off*Math.PI));
+     actor.body.visible=true;actor.body.position.copy(origin);actor.body.rotation.y=-yaw;
+     actor.pose(seat.time,{distance:0,grounded:true,speed:0});actor.ride(sit);
+     actor.hand.rotation.y=0;inHand.visible=false;trail.show(null,0);
+     const focus=origin.clone().addScaledVector(up,.96);
+     const offset=direction.clone().multiplyScalar(-6.3).addScaledVector(up,1.44).addScaledVector(seat.side,1.8*(1-sit)+.62);
+     const length=offset.length();offset.normalize();
+     ray.set(focus,offset);ray.far=length+.2;
+     const obstruction=ray.intersectObjects(walker.scene.near(focus.x,focus.z,8).map(o=>o.object),false).find(h=>unblocked(h.object));
+     camera.position.copy(focus).addScaledVector(offset,obstruction?Math.max(.25,obstruction.distance-.22):length);
+     camera.lookAt(focus.clone().addScaledVector(direction,1.1));
+     return;
+   }
    if(third){
      right.crossVectors(direction,up).normalize();
      const offset=direction.clone().multiplyScalar(-4.15).addScaledVector(right,kind==='spear'||kind==='comet'?0:.67);
@@ -224,14 +387,48 @@ export function createExplorer(scene){
    }
    traveled=walker.distance;
    const phase=now<animEnd?(animEnd-now)/animDuration:0;
-   trail.show(walker.position,lastKind==='comet'||lastKind==='rain'?0:phase);
+   trail.show(walker.position,lastKind==='factory'||lastKind==='bow'||lastKind==='dragon'||lastKind==='wand'||lastKind==='comet'||lastKind==='rain'?0:phase);
    actor.hand.rotation.y=0;
    const selected=phase?lastKind:kind;
    const wave=Math.sin(Math.PI*phase);
    inHand.visible=!!selected;
    if(!selected)return;
    for(const id in models)for(const m of models[id])m.visible=id===selected;
-   const long=selected==='spear',spin=selected==='orbit';
+   if(selected==='factory'){
+     if(actor.body.visible){
+       actor.hand.rotation.x=1.27;inHand.rotation.set(-1.27,0,0);inHand.position.set(.07,-.65,0);
+     }else{
+       near.visible=true;near.quaternion.copy(camera.quaternion);
+       near.position.set(.26,-.26,-.6+.05*wave).applyQuaternion(camera.quaternion).add(eye);
+       near.scale.setScalar(.46);near.rotateY(.13);
+     }
+     return;
+   }
+   if(selected==='chicken'){
+     const size=.46+(bird?.charge||0)*.105;
+     for(const m of models.chicken)m.scale.setScalar(size);
+     if(actor.body.visible){
+       actor.hand.rotation.x=1.23;
+       inHand.rotation.set(-1.23,0,.28);inHand.position.set(.1,-.66,0);
+     }else{
+       near.visible=true;near.quaternion.copy(camera.quaternion);
+       near.position.set(.24,-.19,-.65).applyQuaternion(camera.quaternion).add(eye);
+       near.scale.setScalar(.52);near.rotateY(2.73);near.rotateZ(.26);
+     }
+     return;
+   }
+   if(selected==='bow'){
+     if(actor.body.visible){
+       actor.hand.rotation.x=1.4+wave*.15;
+       inHand.position.set(.04,-.61,0);inHand.rotation.set(-actor.hand.rotation.x,0,-.17);
+     }else{
+       near.visible=true;near.quaternion.copy(camera.quaternion);
+       near.position.set(.26,-.12,-.64+.045*wave).applyQuaternion(camera.quaternion).add(eye);
+       near.scale.setScalar(.34);near.rotateZ(-.26);
+     }
+     return;
+   }
+   const long=selected==='spear',spin=selected==='orbit'||selected==='magnet';
    if((selected==='comet'||selected==='rain')&&phase){
      inHand.visible=false;
      actor.hand.rotation.x=(selected==='rain'?3:1.65)*phase;

@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import * as T from './dist/vendor/three.module.js';
+import {WalkScene,Walker,connectWalkDecks,addWalkAccess} from './dist/walking.js';
+import {createWorld,disposeWorld,LEVELS} from './dist/world.js';
+import {setWorldFloor} from './dist/citadel.js';
+import {observerPosition,viewFov} from './dist/stages.js';
+import {walkingSpots,observerSpots} from './dist/forge-field.js';
+import {rollPrism,missing,quote,prismRates,prices,sellPrice,recipes,stock,drops} from './dist/forge-materials.js';
+import {collectMaterials,readForgeWallet,finishForge,buyMaterials,sellMaterials} from './dist/forge-store.js';
+import {WALLET} from './dist/save-store.js';
+import {emptyPoints,types} from './dist/forge-state.js';
+const w=readForgeWallet;
+globalThis.localStorage={ [WALLET]:JSON.stringify({coins:1999999,saleQuarters:3,other:'kept'}),getItem(k){return this[k]??null},setItem(k,v){this[k]=String(v)} };
+Object.defineProperty(globalThis.navigator,'locks',{value:{request:async(k,fn)=>fn()}});
+assert.deepEqual(Object.keys(recipes).sort(),Object.keys(types).sort());
+const draft={id:'m',kind:'mirror',ms:4000,errors:0,points:{...emptyPoints('mirror'),life:100}};
+await assert.rejects(finishForge(draft),/材料不足/);
+assert.equal(w().forge,undefined);
+assert.equal(await collectMaterials('iron',()=>false),null);
+for(const order of [{},{steel:0},{wood:-1},{iron:2.5},{prism:21},{free:1}])await assert.rejects(buyMaterials(order));
+assert.equal(w().coins,1999999);
+assert.equal(await buyMaterials({prism:1}),100000);
+assert.equal(prismRates.length,LEVELS.length);
+assert.equal(prismRates[0],5);
+assert.equal(prismRates.at(-1),30);
+assert.equal(quote(recipes.mirror),870000);
+assert.equal(quote(recipes.dragon),425000);
+prismRates.forEach((rate,level)=>{
+ assert(rate>=5&&rate<=30&&(!level||rate>prismRates[level-1]));
+ assert(rollPrism(level,()=>rate/100-.000001));
+ assert(!rollPrism(level,()=>rate/100));
+});
+for(const n of [-1,0,NaN,1.5,2])await assert.rejects(sellMaterials('prism',n));
+assert.equal(w().coins,1899999);
+assert.equal(await sellMaterials('prism',1),50000);
+assert.equal(w().coins,1949999);
+await assert.rejects(sellMaterials('prism',1));
+assert.equal(w().saleQuarters,3);
+assert.equal(await collectMaterials('prism',()=>true),1);
+assert.equal(await collectMaterials('prism',()=>true),1);
+assert.equal(stock(w(),'prism'),2);
+const old=missing(w(),'mirror');
+await collectMaterials('iron',()=>true);
+await assert.rejects(buyMaterials(old,'mirror'));
+const order=missing(w(),'mirror');
+await buyMaterials(order,'mirror');
+assert.equal(w().coins,1949999-quote(order));
+assert.equal(w().saleQuarters,3);
+await assert.rejects(finishForge({...draft,points:emptyPoints('mirror')}));
+assert.equal(stock(w(),'prism'),8);
+assert.deepEqual(recipes.dragon,{steel:50,prism:3});
+await finishForge(draft);
+await assert.rejects(finishForge(draft));
+assert.equal(w().forge.items.length,1);
+assert.equal(w().other,'kept');
+assert.deepEqual(w().forgeMaterials,{wood:0,iron:0,steel:0,prism:0});
+for(const key of ['wood','iron','steel'])assert.equal(drops().filter(k=>k===key).length,{wood:6,iron:8,steel:2}[key]);
+for(const k of Object.keys(prices)){
+ const before=w().coins;
+ assert.equal(sellPrice(k),prices[k]/2);
+ await buyMaterials({[k]:2});
+ assert.equal(await sellMaterials(k,2),prices[k]);
+ assert.equal(stock(w(),k),0);
+ assert.equal(w().coins,before-prices[k]);
+}
+console.log('Purchases, half-price sales, old wallets, 13 drop rates, duplicate and invalid orders, forging OK');
+globalThis.document={createElement(){return{width:0,height:0,getContext(){return{fillRect(){},fillText(){}};}};}};
+let floors=0,issues=0,seed=483;
+const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+for(let level=0;level<LEVELS.length;level++){
+ const world=createWorld(level,1234,5678);
+ for(let floor=0;floor<(world.floors?.length||1);floor++){
+   setWorldFloor(world,floor);
+   const f=world.floors?.[floor],group=f?.group||world.group,base=f?.baseY||0;
+   const camera=new T.PerspectiveCamera(viewFov(world.config.finale&&!f.merged?floor:level,1.7),1.7,.1,1800);
+   camera.position.copy(f?.observer||observerPosition(level,floor));
+   if(f?.merged)camera.lookAt(camera.position.clone().add(new T.Vector3(Math.sin(f.startYaw),-.12,-Math.cos(f.startYaw))));
+   else camera.lookAt(0,base+2.4,0);
+   camera.updateMatrixWorld();
+   const observer=observerSpots(camera,group,17,random);
+   addWalkAccess(group,world.config.finale?floor:level,base);if(f?.merged)connectWalkDecks(group,base);
+   const area=new WalkScene(group,base),player=new Walker(area);
+   const walk=walkingSpots(player,player.spawn.yaw,17,random);
+   if(walk.length!==17||observer.length!==17){console.log('underfilled',level,floor,walk.length,observer.length);issues++;}
+   assert(walk.every(p=>area.clear(p.x,p.z,p.y)));
+   floors++;
+ }
+ disposeWorld(world);
+}
+console.log(floors,'ordinary floors checked');
+assert.equal(issues,0);

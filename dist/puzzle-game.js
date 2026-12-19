@@ -188,11 +188,12 @@ function equip(i){
  held=state.items[i];status();
  report('已选中'+tools[held]+'，点击对应的光板。','success',1750);canvas.focus({preventScroll:true});
 }
+import {modeRules} from './game-settings.js';
 function hint(){
  if(locked()||playback)return;
  const [,help,id]=mission(state),n=world.targets.get(id);
- report(help,'success',6200);if(!n)return;
- marked=id;markUntil=performance.now()+6200;
+ report(help,'success',6200*modeRules().hint);if(!n)return;
+ marked=id;markUntil=performance.now()+6200*modeRules().hint;
  if(walking()){
    const d=focus(n).sub(walker.eye).normalize();
    yaw=Math.atan2(d.x,-d.z);pitch=Math.asin(d.y);

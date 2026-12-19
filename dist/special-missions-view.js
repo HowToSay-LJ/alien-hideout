@@ -38,8 +38,9 @@ export function addSpecialNavigation(armory){
  nav.append(link('特殊任务','./?view=guild&section=special'),link('特殊关卡','./?view=specials'));
  const rings=link('套环关','./rings.html?v=rings-8');rings.className='ring-link';nav.prepend(rings);
  const puzzles=link('解谜关','./puzzles.html?v=puzzle-5');puzzles.className='puzzle-link';rings.after(puzzles);
- const forest=link('种树','./forest.html?v=forest-5');forest.className='forest-link';puzzles.after(forest);
- const forge=link('锻造','./forge.html?v=forge-10');forge.className='forge-link';forest.after(forge);
+ const forest=link('种树','./forest.html?v=forest-7');forest.className='forest-link';puzzles.after(forest);
+ const forge=link('锻造','./forge.html?v=forge-50');forge.className='forge-link';forest.after(forge);
+ const canal=link('疏通水路','./canal.html');canal.className='canal-link';forest.after(canal);
  const saves=link('我的存档','./save.html?v=rings-8');saves.className='save-link';nav.append(saves);
  document.querySelector('.topbar').append(nav);
  if(new URLSearchParams(location.search).get('view')!=='specials')return;

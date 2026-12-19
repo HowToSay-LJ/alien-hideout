@@ -2,15 +2,15 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>锻造 · 隐星行动</title>
-<script type="importmap">{"imports":{"./forge-art.js":"./forge-art.js?v=forge-10","./forge-state.js":"./forge-state.js?v=forge-10","./forge-store.js":"./forge-store.js?v=forge-10","./save-store.js":"./save-store.js?v=forge-10"}}</script>
-<link rel="icon" href="icon.svg"><link rel="stylesheet" href="forge.css?v=forge-10">
+<script type="importmap">{"imports":{"./dragons.js":"./dragons.js?v=forge-59","./wand.js":"./wand.js?v=forge-59","./wand-shop.js":"./wand-shop.js?v=forge-59","./forge-materials.js":"./forge-materials.js?v=forge-59","./jiang-kit.js":"./jiang-kit.js?v=forge-59","./jiang-shop.js":"./jiang-shop.js?v=forge-59","./forge-art.js":"./forge-art.js?v=forge-59","./forge-state.js":"./forge-state.js?v=forge-59","./forge-store.js":"./forge-store.js?v=forge-59","./save-store.js":"./save-store.js?v=forge-59"}}</script>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="forge.css?v=forge-51">
 </head>
 <body>
-<header><a class="brand" href="./?v=forge-10"><img src="./icon.svg" width="34" height="34" alt="">隐星行动</a>
-<nav><a href="./?v=forge-10">普通关</a><a href="./rings.html?v=rings-8">套环关</a><a href="./puzzles.html?v=puzzle-5">解谜关</a><a href="./forest.html?v=forest-5">种树</a><a aria-current="page" href="./forge.html?v=forge-10">锻造</a></nav>
+<header><a class="brand" href="./?v=forge-59"><img src="./icon.svg" width="34" height="34" alt="">隐星行动</a>
+<nav><a href="./?v=forge-59">普通关</a><a href="./rings.html?v=rings-8">套环关</a><a href="./puzzles.html?v=puzzle-5">解谜关</a><a href="./forest.html?v=forest-7">种树</a><a aria-current="page" href="./forge.html?v=forge-59">锻造</a></nav>
 <div class="wallet"><b>✦</b> <span id="balance"></span></div></header>
 <main>
-<div class="title"><div><small>隐星行动　 /　 锻造工坊</small><h1>锻造</h1></div><a href="./?v=forge-10" id="back">返回普通关　↗</a></div>
+<div class="title"><div><small>隐星行动　 /　 锻造工坊</small><h1>锻造</h1></div><a href="./?v=forge-59" id="back">返回普通关　↗</a></div>
 <div class="bench">
 <section id="preview" aria-label="锻造预览">
 <div id="art"></div><div class="caption"><span id="tag"></span><h2 id="name"></h2></div>
@@ -20,9 +20,18 @@
 <section id="intro">
 <div class="label">01　/　选择装备</div>
 <h2>选择锻造武器</h2><div id="specs"></div><div id="pattern"></div>
-<div class="info"><b>反应挑战 · 10 轮</b><p id="scopeNote"></p>
-<p><span id="scoreCap">4 秒内全对得 100 点。</span>超时每半秒扣 1 点，不足半秒按半秒算。每次点错再扣 5 点。</p></div>
-<button class="action" id="begin">开始挑战 <span>→</span></button></section>
+<section id="recipe" aria-label="锻造材料">
+<div class="row"><b id="tier"></b><span>持有 / 需要</span></div>
+<div id="ingredients"></div>
+<div class="row supply"><p id="shortage"></p><button id="shop">买卖材料</button></div>
+<div id="birdGuide" hidden><b>无需镜心晶</b>　点射自动追踪，基础直击 104 点，最多连击 3 个目标。每蓄力 1 秒多追 1 个。每次射鸡、每批 10 颗蛋或一次千鸡雨都消耗 1 耐久。骑鸡和飞行不扣耐久。F 起飞或自动降落，空格升、X 降、Shift 加速，左键连射、右键投蛋，每 10 发消耗 1 耐久。Shift+T 万鸡雨持续 15 秒，消耗 10 耐久，独立冷却 90 秒。</div>
+<div id="prismGuide"><img src="./prism.png" width="82" height="82" alt="镜心晶，三根紫色尖晶，底下有紫色光圈"><div><b>镜心晶 · 认准紫色晶簇</b><br>探索时跟着紫色标记走，靠近到 <span id="pickupDistance">1.6</span> 米内自动拾取。固定视角点「镜心晶 · 点击拾取」。<br><span id="prismNote"></span> <a style="color:#ecd4ff" href="./?v=forge-59&view=difficulty">调整难度 ↗</a></div></div>
+</section>
+<details id="specialPreview" hidden><summary>专属技能 · 4 招合计 100 点</summary><div id="specialSkills"></div></details>
+<details class="info"><summary>反应挑战 · 10 轮　查看计分规则</summary><p id="scopeNote"></p>
+<p><span id="scoreCap">4 秒内全对得 100 点。</span><span id="penalties">超时每半秒扣 1 点，不足半秒按半秒算。每次点错再扣 5 点。</span></p></details>
+<button class="action" id="begin">开始挑战 <span>→</span></button>
+<a class="action" id="gather" href="./?v=forge-59">去普通关找材料 <span>↗</span></a></section>
 <section id="test" hidden>
 <div class="row"><div class="label">02　/　反应挑战</div><b id="round"></b></div>
 <div id="steps"></div>
@@ -32,21 +41,34 @@
 <div class="row lower"><span id="feedback" role="status">也可以按键盘 1、2、3</span><button id="retry">重新开始</button></div>
 </section>
 <section id="tune" hidden>
-<div class="row"><div class="label">03　/　分配锻造点</div><button id="reset">重置分配</button></div>
+<div class="row"><div class="label" id="tuneLabel">03　/　分配锻造点</div><button id="reset">重置分配</button></div>
 <h2>剩余 <em id="left"></em> 点</h2>
 <p id="result"></p><div id="adjust"></div>
 <p class="tip" id="pointNote"></p>
+<p id="cost"></p>
 <button class="action" id="finish">完成锻造并装备 <span>✦</span></button>
+<div class="row" id="exitTune"><button id="discard">放弃本次锻造</button><button id="buyTune">买卖材料</button><a href="./?v=forge-59">去普通关收集 ↗</a></div>
 </section>
 <section id="done" hidden><div class="label">锻造完成　/　已装备</div><h2 id="success"></h2>
 <div id="finalStats"></div>
 <p class="info" id="equipNote"></p>
-<a class="action" href="./?v=forge-10&explore=third">去普通关 · 第三人称探索 <span>↗</span></a><button id="again">再锻造一件</button>
+<a class="action" href="./?v=forge-59&explore=third">去普通关 · 第三人称探索 <span>↗</span></a><button id="again">再锻造一件</button>
 </section>
 <div id="message" role="status" hidden></div>
 </section></div>
-<section class="bag"><div class="row"><h2>我的锻造武器 <small id="count"></small></h2><a href="./?v=forge-10&explore=third">第三人称探索 ↗</a></div>
-<p>J 切换锻造武器和狙击，C 切视角。镜像剑自动攻击，本体和分身共用耐久。其他武器用左键攻击。近战每次消耗 1 耐久，投掷剑每次消耗 1 把，随机落点剑每次消耗 1 次。</p>
-<p><a id="stockLink" href="./?v=forge-10&view=bag&explore=third">查看武器库 ↗</a></p>
+<section class="bag"><div class="row"><h2>我的锻造武器 <small id="count"></small></h2><a href="./?v=forge-59&explore=third">第三人称探索 ↗</a></div>
+<p>J 切换锻造武器和狙击，C 切视角。笑笑蒋先生用左键或 K 召唤和收回。习得心灵操控后按 U 接管，WASD 走位，空格跳跃，左键普攻，[ 和 ] 翻页，Z / X / F 放技能。五行龙杖和融合魔杖按 [ 和 ] 切换魔法，左键或 K 施法。疯狂尖叫鸡左键充气，右键下蛋，T 千鸡雨，Y 骑鸡。无限加速剑按住左键或 K 连斩，每挥一剑攻速 +0.1，累计挥剑一秒消耗 1 耐久。星轨神弓自动齐射，J 暂停。镜像剑自动攻击，共用耐久。本体每打 1 下扣 1 点，每个分身各自打满 10 下扣 1 点。其他武器用左键攻击。近战每次消耗 1 耐久，投掷剑每次消耗 1 把，随机落点剑每次消耗 1 次。</p>
+<p><a id="stockLink" href="./?v=forge-59&view=bag&explore=third">查看武器库 ↗</a></p>
 <div id="shelf"></div></section>
-</main><script type="module" src="./forge.js?v=forge-10"></script><script type="module" src="./forest-clock.js?v=forest-5"></script></body></html>
+</main>
+<dialog id="supplyShop" aria-labelledby="shopTitle">
+<div class="row"><h2 id="shopTitle">锻造材料</h2><button id="closeShop" aria-label="关闭">✕</button></div>
+<div id="tradeTabs"><button id="buyTab">金币购买</button><button id="sellTab">出售材料</button></div>
+<p id="funds"></p>
+<div id="offers"></div>
+<div class="row" id="amountRow"><label id="amountLabel" for="amount">购买数量</label><input id="amount" type="number" value="1" min="1" step="1" inputmode="numeric"></div>
+<p id="order"></p>
+<p id="purchaseInfo" role="status"></p>
+<button class="action" id="pay"></button>
+</dialog>
+<script type="module" src="./forge.js?v=forge-62"></script><script type="module" src="./forest-clock.js?v=forest-7"></script></body></html>

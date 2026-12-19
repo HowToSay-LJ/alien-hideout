@@ -1,3 +1,4 @@
+import {modeRules} from './game-settings.js';
 import {shuffle} from './puzzle-state.js';
 
 export const riddles=['萤火回声','蘑菇高低','松果天平','唤醒花灯','藏叶配对','四季转盘'];
@@ -16,10 +17,10 @@ export function lightsHint(mask){
 }
 export function trial(kind,r,depth){
  const int=n=>Math.floor(r()*n), values=shuffle([1,2,3,4,5],r);
- const song=shuffle([0,1,2,3,4],r).slice(0,depth<2?3:depth<4?4:5);
+ const song=shuffle([0,1,2,3,4],r).slice(0,(depth<2?3:depth<4?4:5)+modeRules().steps);
  const seasons=shuffle([0,1,2,3],r);
  let mask=31;
- for(const i of shuffle([0,1,2,3,4],r).slice(0,2+depth%3))mask=toggle(mask,i);
+ for(const i of shuffle([0,1,2,3,4],r).slice(0,2+depth%3+modeRules().steps))mask=toggle(mask,i);
  if(mask===31)mask=toggle(mask,1);
  const order=r()<.5?[...values].sort((a,b)=>a-b):[5,4,3,2,1];
  return {kind,values,song,order,played:false,n:0,mask,total:0,basket:0,want:6+int(4),

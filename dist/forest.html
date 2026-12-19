@@ -4,15 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>种树 · 隐星行动</title>
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="./puzzles.css?v=puzzle-5">
-<link rel="stylesheet" href="./forest.css?v=forest-5">
+<link rel="stylesheet" href="./forest.css?v=forest-7">
 <script type="importmap">
-{"imports":{"./forest-state.js":"./forest-state.js?v=forest-5","./forest-world.js":"./forest-world.js?v=forest-5","./forest-trials.js":"./forest-trials.js?v=forest-5","./forest-store.js":"./forest-store.js?v=forest-5","./puzzle-state.js":"./puzzle-state.js?v=puzzle-5","./puzzle-paths.js":"./puzzle-paths.js?v=puzzle-5","./puzzle-keys.js":"./puzzle-keys.js?v=puzzle-5"}}
+{"imports":{"./forest-state.js":"./forest-state.js?v=forest-7","./forest-world.js":"./forest-world.js?v=forest-7","./forest-trials.js":"./forest-trials.js?v=forest-8","./forest-store.js":"./forest-store.js?v=forest-7","./puzzle-state.js":"./puzzle-state.js?v=puzzle-6","./puzzle-paths.js":"./puzzle-paths.js?v=puzzle-5","./puzzle-keys.js":"./puzzle-keys.js?v=puzzle-5"}}
 </script>
+<script type="module">import {watchCanals} from './canal-store.js';watchCanals();</script>
 </head>
 <body>
 <header>
  <a class="brand" href="./?v=rings-8"><img src="icon.svg" width="34" height="34" alt=""><span>隐星行动</span></a>
- <nav><a href="./?v=rings-8">普通关</a><a href="./rings.html?v=rings-8">套环关</a><a href="./puzzles.html?v=puzzle-5">解谜关</a><a href="./forest.html?v=forest-5" aria-current="page">种树</a></nav>
+ <nav><a href="./?v=rings-8">普通关</a><a href="./rings.html?v=rings-8">套环关</a><a href="./puzzles.html?v=puzzle-5">解谜关</a><a href="./forest.html?v=forest-7" aria-current="page">种树</a></nav>
  <div id="coins"><i>✦</i><strong id="balance"></strong> 金币</div>
 </header>
 <main>
@@ -22,7 +23,7 @@
    <div><div class="eyebrow"><span></span> 迷途森林</div><h1>种树</h1></div>
    <svg viewBox="0 0 98 86" aria-hidden="true"><circle cx="54" cy="37" r="34" fill="#e4f2c7"/><circle cx="70" cy="20" r="10" fill="#ffbf52"/><path fill="#43876a" d="M13 67 29 38h-8l12-20 12 20h-7l16 29Zm46 3 13-21h-5l10-16 10 16h-5l11 21Z"/><path d="M27 72 43 44h-8l17-32 17 32h-9l16 28Z" fill="#194d3d"/><path d="M52 42v35m0-13-9-10m9 3 8-9" fill="none" stroke="#adce81" stroke-width="3" stroke-linecap="round"/><path d="M6 73q47-12 86 0" fill="none" stroke="#7ca057" stroke-width="4" stroke-linecap="round"/></svg>
   </div>
-  <p class="story">记住树桩的图案，找回树种和露水。接通所有林道，种下你的守望之树。</p>
+  <button id="speciesBtn" aria-haspopup="dialog"><span id="treeIcon"></span><span><b id="treeName"></b><small id="treeRank"></small></span><strong>换树种 ›</strong></button>
   <div class="apart"><h2>最终分支数</h2><span id="winCount"></span></div>
   <div id="widths" aria-label="最终分支数"></div>
   <div id="growth"></div>
@@ -56,5 +57,5 @@
  <div id="loading">正在进入森林…</div>
 </main>
 <dialog id="sheet" class="panel"><div id="cap" class="eyebrow"></div><h2 id="heading"></h2><div id="gardenMessage" role="status" hidden></div><div id="info"></div><div id="options"></div></dialog>
-<script type="module" src="./forest-game.js?v=forest-5"></script>
+<script type="module" src="./forest-game.js?v=forest-8"></script>
 </body></html>

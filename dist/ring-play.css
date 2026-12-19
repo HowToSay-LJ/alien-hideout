@@ -25,6 +25,8 @@
 .mode-play .special-nav .puzzle-link{display:none}
 .special-nav .forest-link{background:#c2f0cf;color:#174431;border-color:#79af7e}
 .mode-play .special-nav .forest-link{display:none}
+.special-nav .canal-link{background:#a5eef2;border-color:#5dbfc6;color:#155056;white-space:nowrap}
+.mode-play .special-nav .canal-link{display:none}
 @media(max-width:800px){.special-nav{max-width:95vw;flex-wrap:wrap;justify-content:flex-end}}
 @media(max-width:690px){.special-nav{max-width:95vw;flex-wrap:wrap;justify-content:end}.special-nav .puzzle-link:before{display:none}}
 .ring-play [hidden]{display:none!important}

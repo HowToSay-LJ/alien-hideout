@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>疏通水路 · 隐星行动</title>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="canal.css?v=3d1">
+<script type="module" src="forest-clock.js?v=forest-7"></script>
+<script type="module" src="canal.js?v=plant-2"></script>
+</head>
+<body>
+<header><a href="./" class="brand"><img src="icon.svg" width="32" height="32" alt="">隐星行动</a><a href="./" class="back">← 游戏大厅</a>
+<button id="farms">我的果田 <b id="number">0</b></button><span class="wallet"><i class="coin"></i><b id="balance">—</b></span></header>
+<main>
+<div class="hero">
+ <div><small><i></i> 果田小关</small><h1>疏通水路</h1>
+ <p>转动水渠，经过每一株果苗，把泉水引到出口。</p></div>
+</div>
+<section class="workspace">
+ <div class="board">
+  <div class="bar"><h2 id="caption">水路预览</h2><span id="wet"></span><button id="undo" hidden>↶ 撤销</button><button id="hint" hidden>提示</button></div>
+  <div id="tour" hidden>
+    <canvas id="orchard" tabindex="0" aria-label="第三人称果田，WASD 移动，拖动转向，空格跳跃"></canvas>
+    <div class="tourTop"><span id="plantCount"></span><button id="homeView">回到渠首</button><button id="expand">全屏</button></div>
+    <div id="stick" aria-label="移动摇杆"><i></i></div>
+    <button id="hop">跳跃</button>
+    <button id="exitTour">返回</button>
+    <span id="tourTime"></span>
+  </div>
+  <div id="valley"><div id="grid"></div></div>
+  <div id="fields" aria-label="沿线果田"></div>
+  <div class="foot"><div id="guide" role="status"></div><button id="switchView">俯视水路</button></div>
+ </div>
+ <aside>
+  <section id="setup">
+   <div class="bar"><h2>开渠计划</h2><span id="difficulty"></span></div>
+   <label for="width">水路宽度 <output id="widthText"></output></label>
+   <input type="range" min="1" max="10" value="3" id="width">
+   <label for="plots">水路长度 <output id="lengthText"></output></label>
+   <input type="range" min="3" max="12" value="6" id="plots">
+   <div class="quantity">开几条 <div><button aria-label="减少水路" id="minus">−</button><strong id="quantity">1 条</strong><button aria-label="增加水路" id="plus">+</button></div></div>
+   <div id="estimate" class="summary"></div>
+   <button class="primary" id="start">开始疏通 <span>→</span></button>
+   <p class="note">当前为果田预览。每条水路单独解谜，通水后自动种果。5 分钟后果田和水路一起消失。</p>
+  </section>
+  <section id="play" hidden>
+   <div class="bar"><h2 id="stage"></h2><span id="stageNo"></span></div>
+   <div id="stats" class="summary"></div>
+   <p id="rules"></p>
+   <button class="primary" id="next" hidden></button>
+   <button id="reset">重新摆放</button>
+   <button id="leave">返回开渠计划</button>
+  </section>
+ </aside>
+</section>
+</main>
+<dialog id="list"><div class="bar"><h2>我的果田</h2><button id="close" aria-label="关闭">×</button></div>
+<div id="total"></div><div id="lines"></div><p class="note">每株每 50 秒收一次，水路宽几米，每株就给几枚金币。离线也有收成，最多结算 5 分钟。</p></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

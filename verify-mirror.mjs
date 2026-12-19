@@ -11,14 +11,14 @@ import {createWorld,disposeWorld,LEVELS} from './dist/world.js';
 import {setWorldFloor} from './dist/citadel.js';
 import {readFileSync} from 'node:fs';
 const points=emptyPoints('mirror');
-assert.deepEqual(stats('mirror',points),{power:2,speed:1,life:100,copies:2});
+assert.deepEqual(stats('mirror',points),{power:2,speed:1,life:150,copies:2});
 assert.deepEqual(tunable('mirror'),['power','speed','life','copies']);
 for(const k of tunable('mirror'))assert.equal(addPoints(points,k,25,100),25);
-assert.deepEqual(stats('mirror',points),{power:27,speed:1.25,life:325,copies:27});
-globalThis.localStorage={[WALLET]:JSON.stringify({...newWallet(),coins:123456}),getItem(k){return this[k]??null},setItem(k,v){this[k]=v}};
+assert.deepEqual(stats('mirror',points),{power:27,speed:1.25,life:375,copies:27});
+globalThis.localStorage={[WALLET]:JSON.stringify({...newWallet(),coins:123456,forgeMaterials:{wood:80,iron:160,steel:48,prism:16}}),getItem(k){return this[k]??null},setItem(k,v){this[k]=v}};
 Object.defineProperty(globalThis.navigator,'locks',{value:{request:async(k,fn)=>fn()}});
 const item=await finishForge({id:'m1',kind:'mirror',ms:4000,errors:0,points:{...emptyPoints('mirror'),life:100}});
-assert.equal(item.durability,1000);
+assert.equal(item.durability,1050);
 const run=freshMission(0),eye=new T.Vector3(),scene=new T.Scene(),cam=new T.PerspectiveCamera();
 const targets=Array.from({length:7},(_,id)=>{
  const group=new T.Group();group.position.set(0,0,1+id);
@@ -29,7 +29,7 @@ const plan=live=>planMirrors(live,targets,run,eye);
 assert.deepEqual(visitorsInReach({targets},{eye},cam,0,item),[]);
 assert(makeRelic('mirror').children.length>=4);
 assert.equal(await useMirror(item.id,()=>false,plan),null);
-assert.equal(currentItem(readForgeWallet()).durability,1000);
+assert.equal(currentItem(readForgeWallet()).durability,1050);
 assert.equal(plan(item).count,1);
 assert.equal(types.mirror.name,'镜像剑');
 const mirrors=mirrorView(scene,makeRelic('mirror'));
@@ -56,9 +56,10 @@ hitVisitor(run,2,98);
 await step(3);
 assert.equal(crewSize(run,item),4);
 assert.equal(visitorHealth(run,1),98);
-assert.equal(currentItem(readForgeWallet()).durability,947);
+assert.equal(currentItem(readForgeWallet()).durability,999);
 const restored=restoreMission(0,targets.length,JSON.parse(JSON.stringify(run)));
 assert.equal(crewSize(restored,item),4);assert.equal(crewSize(restored,{id:'other'}),0);
+assert.deepEqual(restored.mirrorSwings[item.id],[1,1]);
 await step(5);
 assert.equal(visitorHealth(run,1),92);
 assert.equal(visitorHealth(run,3),94);
@@ -67,10 +68,40 @@ await step(2);
 assert.equal(crewSize(run,item),8);
 assert.equal(plan(item).count,0);
 assert.equal(await useMirror(item.id,()=>true,plan),null);
-assert.equal(currentItem(readForgeWallet()).durability,940);
+assert.equal(currentItem(readForgeWallet()).durability,997);
+assert.deepEqual(run.mirrorSwings[item.id],[3,2,1,1]);
+// Two copies hit independently. Ten combined swings must not cost a point.
+let trial=freshMission(0,[0]);
+splitMirrors(trial,item,1);
+const training=targets.slice(1,2).map(a=>({...a,found:false}));
+const attack=()=>useMirror(item.id,()=>true,live=>planMirrors(live,training,trial,eye));
+for(let i=1;i<=9;i++){
+ const result=await attack();
+ assert.equal(result.hits[0].attacks,3);
+ assert.equal(result.item.durability,997-i);
+}
+trial=restoreMission(0,targets.length,JSON.parse(JSON.stringify(trial)));
+assert.deepEqual(trial.mirrorSwings[item.id],[9,9]);
+assert.equal((await attack()).item.durability,985);
+assert.deepEqual(trial.mirrorSwings[item.id],[0,0]);
+assert.equal((await attack()).item.durability,984);
+// Stagger the two counters by letting only one copy swing.
+hitVisitor(trial,1,96);
+assert.equal((await attack()).hits[0].attacks,2);
+assert.deepEqual(trial.mirrorSwings[item.id],[2,1]);
+delete trial.meleeDamage[1];
+for(let i=0;i<7;i++)await attack();
+assert.deepEqual(trial.mirrorSwings[item.id],[9,8]);
+assert.equal((await attack()).item.durability,974);
+assert.deepEqual(trial.mirrorSwings[item.id],[0,9]);
+assert.equal((await attack()).item.durability,972);
+assert.deepEqual(trial.mirrorSwings[item.id],[1,0]);
 run.floor=1;
 const w=readForgeWallet();currentItem(w).durability=2;localStorage.setItem(WALLET,JSON.stringify(w));
+assert.equal(plan(currentItem(w)).count,9);
+run.mirrorSwings[item.id][0]=9;
 assert((await step(2)).broken);
+assert.equal(run.mirrorSwings[item.id],undefined);
 assert.equal(visitorHealth(run,6),96);assert.equal(crewSize(run,item),0);
 assert.equal(currentItem(readForgeWallet()),null);assert.equal(readForgeWallet().coins,123456);
 mirrors.clear();assert(!scene.children[0].visible);
@@ -95,7 +126,7 @@ const noop=()=>{},fail=msg=>{if(msg.includes('未完成'))throw Error(msg)};
 const state=freshMission(0),enemies=targets.slice(0,4);
 for(const a of enemies)a.found=false;
 const necklace=await finishForge({id:'m2',kind:'mirror',ms:4000,errors:0,points:{power:48,life:52,copies:0,speed:0}});
-const context={level:0,walker:{eye},world:{targets:enemies},run:state,carriedBlade:necklace,
+const context={dragonFX:null,hitPower:v=>v,level:0,walker:{eye},world:{targets:enemies},run:state,carriedBlade:necklace,
  mode:'play',exploring:()=>true,usingBlade:true,scoped:false,controlledTurret:false,placingTurret:false,
  placingGravity:false,placingNuke:false,placingDrone:false,placingSwarm:false,missileSystem:{active:false},
  modal:null,walkPaused:false,document:{hidden:false},shopShotPending:false,stopMachineFire:noop,setScope:noop,
@@ -115,5 +146,5 @@ await seek(.5);assert.equal(crewSize(state,necklace),2);
 context.walkPaused=true;await seek(4);assert.equal(visitorHealth(state,1),100);
 context.walkPaused=false;await seek(1);assert.equal(visitorHealth(state,1),50);
 await seek(1);assert.equal(crewSize(state,necklace),8);
-assert.equal(currentItem(readForgeWallet()).durability,necklace.life-8);
+assert.equal(currentItem(readForgeWallet()).durability,necklace.life-4);
 console.log('Automatic exploration, J pause/resume, cooldown, shared durability and 2→8 splits OK');

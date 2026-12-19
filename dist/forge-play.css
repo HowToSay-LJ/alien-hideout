@@ -1,3 +1,13 @@
+#materialStatus{font-size:11px;line-height:1.6;margin-top:6px;font-weight:700;color:#774490;font-variant-numeric:tabular-nums}
+.materialFind{position:fixed;z-index:3;pointer-events:none;transform:translate(-50%,-50%);padding:3px 7px;border-radius:12px;color:var(--ore);font:700 12px/1.3 "Microsoft YaHei",sans-serif;white-space:nowrap;background:#211931ed;border:1px solid var(--ore);box-shadow:0 2px 5px #0803144d}
+.materialFind:empty{width:13px;height:13px;padding:0;transform:translate(-50%,-50%) rotate(45deg);border:2px solid #302438;border-radius:3px;background:var(--ore);box-shadow:0 0 0 1px #fffe,0 1px 6px #27102a66}
+.materialFind.steel:empty{width:16px;height:16px}
+#materialStatus.prismReady{color:#7625a6;background:#f0dcff;padding:3px 6px;border-radius:6px}
+.materialFind.prism{display:flex;align-items:center;gap:4px;padding:3px 8px 3px 3px;border-radius:18px;color:white;background:#7625a6;box-shadow:0 0 12px #eb82ff}
+.materialFind.prism::before{content:"";width:26px;height:26px;background:url(./prism.png) center/cover;border-radius:50%}
+.materialFind[hidden]{display:none}
+#jiangHud{position:absolute;pointer-events:none;z-index:6;left:50%;bottom:19%;transform:translateX(-50%);font:700 13px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;white-space:pre-line;text-align:center;color:#ffdf90;border:1px solid #fcba5e99;border-radius:14px;padding:6px 16px;background:#231e36e8;width:max-content;max-width:90vw}
+#jiangHud[hidden]{display:none}
 #rainStatus{
  position:absolute;pointer-events:none;z-index:6;left:50%;bottom:24%;
  transform:translateX(-50%);border:1px solid #ffda73b3;
@@ -11,6 +21,12 @@
  pointer-events:none;display:grid;gap:3px;font-size:11px;font-weight:650;font-variant-numeric:tabular-nums;
 }
 #visitorHealth[hidden],.mode-home #visitorHealth{display:none}
+body:has(#jiangHud:not([hidden])) #visitorHealth{left:auto;right:10%;top:23%;transform:none}
+@media(max-width:800px){
+ body:has(#jiangHud:not([hidden])) #visitorHealth{right:3%;top:21%}
+ body:has(#jiangHud:not([hidden])) #visitorHealth div:nth-child(n+3){display:none}
+ #jiangHud{font-size:11px;padding:4px 8px;bottom:23%}
+}
 #visitorHealth div{display:grid;grid-template-columns:1fr auto;gap:5px 14px;
  min-width:185px;white-space:nowrap;color:#fff5df;background:#202b31e6;padding:7px 10px;
  border-radius:9px;box-shadow:0 3px 10px #17262430}
@@ -25,7 +41,7 @@
 .play-style-picker:has(#thirdChoice) button{padding:9px 8px;font-size:12px;white-space:nowrap}
 #bladeHud{
  position:relative;
- pointer-events:none;white-space:nowrap;border-radius:18px;padding:7px 13px;
+ pointer-events:none;white-space:normal;max-width:min(72vw,870px);text-align:center;line-height:1.45;border-radius:18px;padding:7px 13px;
  color:#fff3d2;background:rgba(42,34,42,.83);border:1px solid #ffca9855;
  font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;box-shadow:0 3px 12px #241b2b20
 }

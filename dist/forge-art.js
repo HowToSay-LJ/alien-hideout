@@ -1,6 +1,76 @@
 // Original faceted illustrations for the fantasy collectibles.
 export function relic(kind){
- const colors=kind==='mirror'?['#acfff1','#3ddacd','#1b638a']:kind==='rain'?['#fff49e','#ffab3e','#bd443c']:kind==='comet'?['#95f7ff','#2bb8ff','#224895']:kind==='orbit'?['#ffafff','#ab55ee','#542281']:kind==='spear'?['#69eacf','#2796a3','#144e69']:kind==='sword'?['#a8baff','#6579da','#323777']:['#ffb15c','#e46037','#882456'];
+ if(kind==='factory')return `<g transform="rotate(19)" stroke="#0d2031" stroke-width="5" stroke-linejoin="round">
+ <path fill="#37546e" d="M-39 43L-15 42L-28 133L-75 121Z M29 29H62L76 96L34 103Z"/>
+ <path fill="#78a6be" d="M-61 19L-45-108L27-132L74 5Z"/>
+ <path fill="#162941" d="M-53-83L-44-127L32-142L45-98Z M-79-35L50-62L96-17L83 51L-46 79L-99 36Z"/>
+ <path fill="#f6ad3e" d="M-76-18L45-46L72-11L-64 17Z M-68 24L76-5L69 34L-45 58Z"/>
+ <path stroke="#68ffe1" stroke-width="9" d="M-22-104L-27-68 M7-111L11-76 M-58 108L-36 115"/>
+ <circle r="42" cy="16" fill="#20344b" stroke="#add5df"/><path fill="#61f6c9" d="M0-13L24 1V29L0 44L-24 29V1Z"/><circle cy="16" r="10" fill="#f4ffff"/></g>`;
+ if(kind==='magnet')return `<g transform="rotate(28)" stroke-linejoin="round" stroke="#10283d" stroke-width="5">
+ <path fill="#38658a" d="M-12-45H12V128H-12Z"/><path stroke="#73faff" d="M0-34V68"/>
+ <path fill="#ffac43" d="M-18 71H18V88H-18Z M-19 119H19V137H-19Z"/>
+ <path fill="#204262" d="M-99-95L-72-118H72L99-95V-33L68-11H-68L-99-33Z"/>
+ <path fill="#8ab9dd" d="M-107-106H-74V-21H-107Z M74-106H107V-21H74Z"/>
+ <path fill="none" stroke="#ffb645" stroke-width="9" d="M-53-96V-34M53-96V-34"/>
+ <path fill="#0d233c" stroke="#50efff" d="M-33-78L0-101L33-78V-48L0-25L-33-48Z"/>
+ <path stroke="none" fill="#afffff" d="M8-92L-17-60H-3L-10-36L18-69H4Z"/>
+ <path fill="#5dfbff" d="M-88 4L-62 15L-81 29Z M77 14L95 28L66 38Z M-66 57L-47 40L-39 62Z"/></g>`;
+ if(kind==='chicken')return `<g transform="rotate(16)" stroke="#7b341d" stroke-linejoin="round" stroke-width="3">
+ <path fill="#ff8729" d="M-24 87L-30 122 -54 135 -28 133 -15 142 -9 115 -6 86 M12 80L14 126 44 140 34 125 56 121 24 111 31 85"/>
+ <path fill="#f14432" d="M-24 -107Q-42 -152 -18 -140L-9 -123Q-6 -162 9 -148L13 -125Q42 -155 28 -109Z"/>
+ <path fill="#ffcc28" d="M-17 -50C-81 -76 -34 -139 6 -122Q58 -118 42 -76L17 -50 19 4Q68 12 50 72C32 133 -61 111 -52 43Q-47 12 -15 6Z"/>
+ <path fill="#f64b32" d="M-22 -36L22 -38 24 -26 -21 -24Z"/>
+ <path fill="#ff9a13" d="M-41 27Q-70 75 -32 89L-32 73 -14 80Q-4 49 -41 27Z"/>
+ <g fill="#fffcec"><circle cx="-18" cy="-97" r="17"/><circle cx="19" cy="-99" r="18"/></g>
+ <g fill="#321d36" stroke="none"><circle cx="-12" cy="-92" r="6"/><circle cx="23" cy="-106" r="6"/></g>
+ <ellipse cy="-68" rx="24" ry="19" fill="#ff7730"/><ellipse cy="-68" rx="14" ry="14" fill="#48172e"/>
+ <path stroke="#fff09d" stroke-width="6" stroke-linecap="round" fill="none" d="M-8 -16V2 M27 26Q46 47 32 67"/>
+ <path stroke="#ffe574" stroke-width="6" fill="none" d="M58 -99L84 -116 M60 -76L100 -70 M-59 -87L-92 -98"/>
+ </g>`;
+
+ if(kind==='bow')return `<g transform="rotate(19)" stroke-linejoin="round">
+ <path d="M-45 -133L-94 0 -45 133" fill="none" stroke="#99ffff" stroke-width="2"/>
+ <g fill="#51448b" stroke="#ffe296" stroke-width="3">
+ ${[1,-1].map(d=>'<g transform="scale(1 '+d+')"><path d="M27 0 Q16 -55 -33 -94 L-46 -139 -15 -112 -17 -99 42 -72 31 -53 59 -34 44 0Z"/><path d="M37 -15L15 -69 -30 -106 31 -78 52 -29Z" fill="#65edff" stroke="none"/><path d="M-36 -111L-64 -103 -42 -126Z" fill="#ffc458"/><path d="M-6 -73L-31 -63 -20 -42 -10 -62Z" fill="#95faff"/></g>').join('')}
+ </g><path d="M-101 0H101" stroke="#e6ffff" stroke-width="5"/>
+ <path d="M-97 0L-112 -17 -77 -9 -66 0 -77 9 -112 17Z M116 0L69 -19 83 0 69 19Z" fill="#8ffaff" stroke="#fef0af" stroke-width="3"/>
+ <path d="M32 -32L42 -10 68 0 42 9 32 32 21 10 -4 0 21 -10Z" fill="#ffd165" stroke="#fff4ce" stroke-width="3"/>
+ <path d="M32 -15L45 0 32 15 19 0Z" fill="#32d5e8"/></g>`;
+ if(kind==='dragon')return `<g transform="rotate(24)" stroke-linejoin="round">
+ <path d="M-9 -44 L-5 125 0 146 6 124 9 -44Z" fill="#193032" stroke="#ffd075" stroke-width="4"/>
+ <path d="M0 -38V123" stroke="#8dffdb" stroke-width="3"/>
+ <path d="M-8 108 Q34 80 0 64T4 20Q57 -12 0 -40T-37 -99L-55 -132 -15 -111 0 -139 15 -111 55 -132 37 -99 Q53 -46 0 -40" fill="none" stroke="#ffb542" stroke-width="10"/>
+ <path d="M-32 -107L0 -122 32 -107 12 -68 0 -57 -13 -68Z" fill="#257764" stroke="#ffe19b" stroke-width="3"/>
+ <path d="M-25 -101L-5 -91 -16 -90 M25 -101L5 -91 16 -90" fill="white"/>
+ ${['#ffdb42','#64fa85','#52dfff','#ff6738','#e29f61'].map((c,i)=>'<circle cx="'+((i-2)*21)+'" cy="'+(-42-Math.abs(i-2)*9)+'" r="9" stroke="#fff3d2" stroke-width="2" fill="'+c+'"/>').join('')}</g>`;
+ if(kind==='wand')return `<g transform="rotate(29)" stroke-linejoin="round">
+ <path d="M-9 -46 L-5 128 0 142 5 128 9 -46Z" fill="#39255f" stroke="#fbd489" stroke-width="4"/>
+ <path d="M0 -27V115" stroke="#be8cff" stroke-width="4"/>
+ <path d="M-15 80H14M-14 100H13M-16 -23H16" stroke="#ffcb69" stroke-width="7"/>
+ <g transform="translate(0 -84)"><circle r="48" stroke="#ffe391" fill="#291751" stroke-width="5"/>
+ <ellipse rx="66" ry="24" stroke="#65fbff" fill="none" transform="rotate(36)" stroke-width="4"/>
+ <ellipse rx="66" ry="24" stroke="#e59aff" fill="none" transform="rotate(-36)" stroke-width="4"/>
+ <path d="M0 -45L23 0 0 45 -23 0Z" fill="#c07aff" stroke="white" stroke-width="3"/><path d="M0 -42L0 42 -21 0Z" fill="#78faff"/>
+ <circle cy="-56" r="8" fill="#fff0ad"/></g></g>`;
+ if(kind==='jiang')return `<g stroke-linejoin="round">
+  <ellipse cy="135" rx="76" ry="10" fill="#21152c" opacity=".5"/>
+  <path d="M-34 65H34L38 122H5L0 80 -5 122H-38Z" fill="#312c50"/>
+  <path d="M-39 110H-8V132H-55Q-56 117-39 110M39 110H8V132H55Q56 117 39 110" fill="#211c35" stroke="#d99159" stroke-width="4"/>
+  <path d="M-43 10Q0-7 43 10L55 89 0 74 -55 89Z" fill="#534178" stroke="#ffc675" stroke-width="4"/>
+  <path d="M-39 11L0 78 39 11Z" fill="#fff1c4"/><path d="M-56 16L-12 79 -48 72 M56 16L12 79 48 72" fill="#312849"/>
+  <path d="M-36 12L36 37V7L-36 37Z" fill="#ff6944"/><circle cy="22" r="9" fill="#ffca58"/>
+  <circle cy="-34" r="54" fill="#ffcc71" stroke="#ffecaa" stroke-width="5"/>
+  <path d="M-30 -35q9-14 18 0M12-35q9-14 18 0M-16-18q16 17 32 0" stroke="#37283f" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <circle cx="21" cy="-35" r="18" stroke="#fff2ad" fill="#7bf9fb" fill-opacity=".22" stroke-width="4"/>
+  <g transform="rotate(-7 0 -80)"><path d="M-42-67L-54-134Q0-149 54-134L42-67Z" fill="#332849" stroke="#ffda77" stroke-width="4"/>
+  <path d="M-45-95H45L43-73H-43Z" fill="#cc553c"/><ellipse cy="-72" rx="73" ry="10" fill="#43315d" stroke="#ffcd65" stroke-width="4"/>
+  <path d="M0-109L13-89 0-72 -13-89Z" fill="#74fff3"/></g>
+  <path d="M-44 25L-75 63M44 24L83 35" stroke="#382d53" stroke-width="21" stroke-linecap="round"/>
+  <path d="M77 124L94-18" stroke="#ffc853" stroke-width="9"/><circle cx="95" cy="-27" r="17" fill="#64fbde" stroke="#fff2b4" stroke-width="5"/>
+  <g fill="#fff6da"><circle cx="-75" cy="63" r="14"/><circle cx="87" cy="35" r="14"/></g>
+ </g>`;
+ const colors=kind==='rush'?['#caffdf','#37fba5','#117b76']:kind==='mirror'?['#acfff1','#3ddacd','#1b638a']:kind==='rain'?['#fff49e','#ffab3e','#bd443c']:kind==='comet'?['#95f7ff','#2bb8ff','#224895']:kind==='orbit'?['#ffafff','#ab55ee','#542281']:kind==='spear'?['#69eacf','#2796a3','#144e69']:kind==='sword'?['#a8baff','#6579da','#323777']:['#ffb15c','#e46037','#882456'];
  const [a,b,c]=colors;
  const shape=(d,f)=>'<path d="'+d+'" fill="'+f+'"/>';
  const crystal=(w,tip,shoulder,base,end)=>[
@@ -48,6 +118,15 @@ export function relic(kind){
     shape('M17 59L69 26 44 38Z','#fffbdf')+
     shape('M54 -65L59 -87 64 -65 59 -52Z','#ceffff')+'</g>';
    g+=shape('M0 -110L9 -23 0 5 -9 -23Z','#fff9ea');
+ }else if(kind==='rush'){
+   g+=crystal(22,-154,-84,52,15);
+   for(const s of [-1,1])g+='<g transform="scale('+s+' 1)">'+
+     shape('M7 56L27 7L59 -33L46 25L18 58Z','#108378')+
+     shape('M13 46L59 -33L37 20Z','#87ffd0')+
+     shape('M30 -55L43 -80L35 -42L26 -30Z','#f4ff9a')+
+     shape('M50 -58L80 -112L61 -54L45 -36Z','#36eba1')+
+     shape('M17 52L70 18L46 58L0 69Z','#ffd570')+'</g>';
+   g+=shape('M0 27L17 51L0 76L-17 51Z','#10505b')+shape('M0 36L9 51L0 65L-9 51Z','#85ffbc');
  }else if(kind==='orbit'){
    // A pair of crescent shards orbit a violet crystal.
    for(const rot of [0,180]){
@@ -79,15 +158,22 @@ export function icon(kind){
  return '<svg viewBox="-132 -155 264 310" aria-hidden="true">'+relic(kind)+'</svg>';
 }
 export function patternIcon(pattern){
+ if(pattern==='factory')return icon('factory');
+ if(pattern==='magnet')return icon('magnet');
+ if(pattern==='chicken')return icon('chicken');
+ if(pattern==='bow')return icon('bow');
+ if(pattern==='dragon')return icon('dragon');
+ if(pattern==='magic')return icon('wand');
+ if(pattern==='summon')return icon('jiang');
  if(pattern==='mirror')return '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M32 5L44 19 32 33 20 19Z M32 33V38L13 42 M32 38L51 42 M13 42L21 51 13 60 5 51Z M51 42L59 51 51 60 43 51Z"/><path d="M26 20L33 13M30 24L37 17"/></svg>';
  if(pattern==='rain')return '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="2"><ellipse cx="32" cy="48" rx="27" ry="9"/><ellipse cx="32" cy="48" rx="11" ry="4"/><path d="M32 8V42M26 31L32 42 38 31M14 15V34M9 26L14 34 19 26M50 15V34M45 26L50 34 55 26"/></g></svg>';
  if(pattern==='throw')return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="10" cy="23" r="5" fill="currentColor"/><path d="M12 23Q42 21 54 48" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 3"/><path d="M42 43L56 52 56 37Z" fill="currentColor"/><path d="M4 55H60" stroke="#ffffff55" stroke-width="2"/></svg>';
  const shape=pattern==='spin'?'<circle cx="32" cy="32" r="26"/>':
-   pattern==='sweep'?'<path d="M6 32a26 26 0 0 1 52 0Z"/>':'<path d="M29 32V12H26L32 5 38 12H35V32Z"/>';
+   (pattern==='sweep'||pattern==='rush')?'<path d="M6 32a26 26 0 0 1 52 0Z"/>':'<path d="M29 32V12H26L32 5 38 12H35V32Z"/>';
  return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#ffffff55" stroke-dasharray="3 4"/><g stroke="currentColor" stroke-width="1.8" fill="currentColor" fill-opacity=".25">'+shape+'</g><circle cx="32" cy="32" r="7" fill="#201c29"/><path d="M32 25L37 36 32 34 27 36Z" fill="white"/></svg>';
 }
 export function workshop(kind){
- const color={spear:'#60f7d3',sword:'#9aabff',great:'#ff9a49',orbit:'#eb8dff',comet:'#56dcff',rain:'#ffcc58',mirror:'#64ffde'}[kind];
+ const color={factory:'#ffbd59',rush:'#5dffad',magnet:'#58edff',spear:'#60f7d3',sword:'#9aabff',great:'#ff9a49',orbit:'#eb8dff',comet:'#56dcff',rain:'#ffcc58',mirror:'#64ffde',jiang:'#ffc768',wand:'#ba8cff',dragon:'#6efabd',bow:'#7edfff',chicken:'#ffde51'}[kind];
  let ticks='',rocks='',dust='';
  for(let i=0;i<48;i++)ticks+='<path transform="rotate('+i*7.5+')" d="M0 -147v'+(i%6===0?13:i%2===0?7:4)+'" stroke="#fdd39f" stroke-width="'+(i%6===0?3:1)+'"/>';
  for(let i=0;i<13;i++){
@@ -118,6 +204,6 @@ export function workshop(kind){
  <path d="M-105 13L0 24 105 13 100 19 0 32 -100 19Z" fill="#ff8b40"/>
  <path d="M0 53L-22 27 0 8 22 27Z" fill="#ffc362"/><path d="M0 44L-13 27 0 15 13 27Z" fill="#5c3542"/><path d="M0 36L-6 27 0 20 6 27Z" fill="${color}"/>
  </g>
- ${dust}<g transform="translate(280 177)"><g class="floating">${relic(kind)}</g></g>
+ ${dust}<g transform="${kind==='chicken'?'translate(302 209) scale(.78)':kind==='jiang'?'translate(302 209) scale(.89)':'translate(280 177)'}"><g class="${kind==='jiang'?'':'floating'}">${relic(kind)}</g></g>
  </svg>`;
 }

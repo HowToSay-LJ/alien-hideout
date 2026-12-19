@@ -1,5 +1,6 @@
 import {chambers,insideChamber,prepareKeys,chamberMission,chamberAction} from './puzzle-keys.js';
 import {annexes,prepareAnnex,annexHint,annexAction,activeRoute,routeInfo} from './puzzle-paths.js';
+import {modeRules} from './game-settings.js';
 export const chapters=[
  {name:'星门遗迹',short:'遗迹',tag:'找开关 · 探密室 · 用光开路',start:['switch','find','sun','rune','moon','dial']},
  {name:'潮汐花园',short:'花园',tag:'接水渠 · 称花果 · 听钟声',start:['water','weight','echo']},
@@ -61,10 +62,10 @@ export function makePuzzle(chapter,length,seed){
   const start=chapters[chapter].start;
   const plan=[...start,...shuffle(blocks.filter(b=>!start.includes(b[0])),r).flat()].slice(0,length);
   const runeCode=shuffle([0,1,2],r),dials=[int(4),int(4),int(4)];
-  const melody=Array.from({length:length>=8?5:4},()=>int(4));
+  const melody=Array.from({length:(length>=8?5:4)+modeRules().steps},()=>int(4));
   if(melody.every(x=>x===melody[0]))melody[1]=(melody[1]+1)%4;
   let grid=511;
-  for(const i of shuffle([0,1,2,3,4,5,6,7,8],r).slice(0,length>=8?5:3))grid=flip(grid,i);
+  for(const i of shuffle([0,1,2,3,4,5,6,7,8],r).slice(0,(length>=8?5:3)+modeRules().steps))grid=flip(grid,i);
   const turns=()=>Array.from({length:4},()=>1+int(3));
   const weight=5+int(3);
   const mirrors=turns().slice(0,3).map(v=>v%2);

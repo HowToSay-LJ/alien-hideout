@@ -2,7 +2,8 @@ import {WEAPONS, REWARDS, CAPTURES_PER_COIN, newWallet, applyArmory, armed, clea
 import {ELITE_WEAPONS,SUPER_WEAPONS,FUSION_WEAPONS} from './elite-weapons.js';
 import {LESSONS} from './star-academy.js';
 
-import {rainStock} from './forge-state.js';
+import {dragonEnergy,dragonWear,upgradeDragon} from './dragons.js';
+import {bowCount,rainStock,upgradeForgeLife,types} from './forge-state.js';
 import {equipItem} from './forge-store.js';
 import {icon} from './forge-art.js';
 import {migrateInstruments} from './grand-stores.js';
@@ -13,7 +14,8 @@ const rawWallet = () => {
   return stored ? JSON.parse(stored) : newWallet();
 };
 function upgradeStoredWallet(wallet){
- const changed=upgradeWallet(wallet);
+ const upgradedForge=upgradeForgeLife(wallet);
+ const changed=upgradeWallet(wallet)||upgradedForge;
  if(wallet.instrumentCharges||!wallet.instruments?.length)return changed;
  const saves=['alien-hideout-v1','alien-hideout-walk-v1'].flatMap(k=>{
   try{const s=JSON.parse(localStorage.getItem(k));return Array.isArray(s)?s:[];}catch{return [];}
@@ -155,14 +157,23 @@ export function createArmory({open, close, playing, canSwap, toast, showForge=fa
       empty.textContent='暂无可出售的武器。去 D 岛寻找宝箱，获得的武器可以在这里出售。';list.append(empty);
     }
   }
+  const dragonMeters=new Map();
+  function updateDragonMeters(){
+    const now=Date.now();
+    for(const [node,item] of dragonMeters){
+      const info='魔力 '+Math.floor(dragonEnergy(item,now))+' / '+item.mana+' · 耐久 '+item.durability+' / '+item.life+' · 还能召 '+Math.floor(item.durability/dragonWear)+' 条';
+      if(node.textContent!==info)node.textContent=info;
+    }
+  }
   function renderForgeStock(kind){
-    const mirror=kind==='mirror',name=mirror?'镜像剑':'随机落点剑';
-    const items=mirror?(wallet.forge?.items??[]).filter(x=>x.kind==='mirror'&&x.durability>0):rainStock(wallet);
-    if(mirror&&!items.length)return;
+    const chicken=kind==='chicken',bow=kind==='bow',mirror=kind==='mirror',dragon=kind==='dragon',name=types[kind].name;
+    const items=kind==='rain'?rainStock(wallet):(wallet.forge?.items??[]).filter(x=>x.kind===kind&&x.durability>0);
+    if(dragon)items.forEach(upgradeDragon);
+    if((mirror||chicken)&&!items.length)return;
     const title=document.createElement('div');
     title.className='rain-stock-title';
-    const total=items.reduce((n,item)=>n+(mirror?item.durability:item.quantity),0);
-    title.innerHTML='<b>'+name+' · '+items.length+' 件</b><span>共剩 '+total+(mirror?' 耐久':' 次')+'</span><a href="./forge.html?v=forge-10&kind='+kind+'">继续锻造 ↗</a>';
+    const total=items.reduce((n,item)=>n+(kind==='rain'?item.quantity:item.durability),0);
+    title.innerHTML='<b>'+name+' · '+items.length+' 件</b><span>共剩 '+total+(kind==='rain'?' 次':' 耐久')+'</span><a href="./forge.html?v=forge-50&kind='+kind+'">继续锻造 ↗</a>';
     list.append(title);
     if(!items.length)return;
     const group=document.createElement('div');
@@ -176,8 +187,14 @@ export function createArmory({open, close, playing, canSwap, toast, showForge=fa
       const row=document.createElement('article');
       row.className='armory-card rain-stock-item';
       row.classList.toggle('equipped',selected);
-      row.innerHTML='<span class="armory-glyph">'+icon(kind)+'</span><div><h3>'+(mirror?'映月':'星雨')+' · '+name+' '+(items.length-index)+'</h3><small></small><p>普通关探索可用 · '+(mirror?'自动寻访，按 J 暂停':'每次十剑，10 秒后落地')+'</p></div>';
-      row.querySelector('small').textContent=mirror?'耐久 '+item.durability+' / '+item.life+' · 攻击 '+item.power+' · 攻速 '+item.speed+' / 秒 · 分身 '+item.copies+' 个':'剩余 '+item.quantity+' / '+item.life+' 次 · 攻速 '+item.speed+' / 秒 · 碎裂半径 '+item.range+' 米';
+      row.innerHTML='<span class="armory-glyph">'+icon(kind)+'</span><div><h3>'+types[kind].title+' · '+name+' '+(items.length-index)+'</h3><small></small><p>普通关探索可用 · '+(kind==='factory'?'F 选址建厂 · 厂门旁按 F 配置 · 左键追踪炮':kind==='rush'?'按住左键或 K 自动追击 · 每挥一剑攻速 +0.1 · 每秒消耗 1 耐久':kind==='magnet'?'左键震击 · [ ] 选兵 · K 造兵 · B 自动 · G 合体 · Y 驾驶 · F 风暴 · T 集火':chicken?'按住左键充气 · 右键下蛋 · T 千鸡雨 · Shift+T 万鸡雨 · Y 骑鸡 · F 轰炸机':bow?'自动追踪 · 每轮最多 '+bowCount(item)+' 箭 · J 暂停':dragon?'[ ] 换龙，K 召唤，Y 选龙骑乘，空格升、X 降，Shift+K 召五龙，G 合体，Shift+G 五行太阳':mirror?'自动寻访，按 J 暂停':'每次十剑，10 秒后落地')+'</p></div>';
+      if(dragon)dragonMeters.set(row.querySelector('small'),item);
+      else if(kind==='factory')row.querySelector('small').textContent='耐久 '+item.durability+' / '+item.life+' · 主炮 '+item.power+' · 射程 '+item.range+' 米';
+      else if(kind==='rush')row.querySelector('small').textContent='耐久 '+item.durability+' / '+item.life+' · 单剑 '+item.power+' · 初始每秒 '+item.speed+' 剑 · '+item.range+' 米';
+      else if(kind==='magnet')row.querySelector('small').textContent='耐久 '+item.durability+' / '+item.life+' · 攻击 '+item.power+' · 每次击败 +'+item.copies+' 碎片';
+      else if(chicken)row.querySelector('small').textContent='耐久 '+item.durability+' / '+item.life+' · 攻击 '+item.power+' · 蛋雷半径 '+item.range+' 米';
+      else if(bow)row.querySelector('small').textContent='耐久 '+item.durability+' / '+item.life+' · 单箭 '+item.power+' · 每秒 '+item.speed+' 轮 · '+item.range+' 米';
+      else row.querySelector('small').textContent=mirror?'耐久 '+item.durability+' / '+item.life+' · 攻击 '+item.power+' · 攻速 '+item.speed+' / 秒 · 分身 '+item.copies+' 个':'剩余 '+item.quantity+' / '+item.life+' 次 · 攻速 '+item.speed+' / 秒 · 碎裂半径 '+item.range+' 米';
       const button=document.createElement('button');
       button.textContent=selected?'已装备 · 卸下':'装备';
       button.disabled=pending;
@@ -187,7 +204,7 @@ export function createArmory({open, close, playing, canSwap, toast, showForge=fa
         const offset=group.scrollTop,outer=list.scrollTop;
         try{
           const ok=await equipItem(selected?null:item.id);
-          notice.textContent=!ok?'该件已用完，请重新选择。':selected?'已卸下'+name+'。':mirror?'已装备镜像剑，进入普通关探索自动开始。':'已装备随机落点剑，剩余 '+item.quantity+' 次。进入普通关探索即可使用。';
+          notice.textContent=!ok?'该件已用完，请重新选择。':selected?'已卸下'+name+'。':kind==='factory'?'已装备星铸兵工厂，按 F 选址建厂。':kind==='rush'?'已装备无限加速剑，按住左键连斩。':kind==='magnet'?'已装备万磁天兵锤！':chicken?'疯狂尖叫鸡已装备！':bow?'已装备星轨神弓，进入探索后自动追踪。':dragon?'已装备五行龙杖，返回探索后按 K 召龙。':mirror?'已装备镜像剑，进入普通关探索自动开始。':'已装备随机落点剑，剩余 '+item.quantity+' 次。进入普通关探索即可使用。';
         }catch{notice.textContent='保存失败，请再试一次。';}
         finally{
           pending=false;read();
@@ -220,7 +237,7 @@ export function createArmory({open, close, playing, canSwap, toast, showForge=fa
       bagReturn.querySelector('span').textContent='取消后返还：'+describeReturn(plan)+'。余弹留到下次退同款时凑整。';
       bagReturn.querySelector('button').disabled=pending;
     }
-    list.replaceChildren();
+    list.replaceChildren();dragonMeters.clear();
     if(tab==='sell'){renderSales();return;}
     if (tab === 'rules') {
       const bonus = document.createElement('div'); bonus.className = 'armory-rule';
@@ -236,7 +253,10 @@ export function createArmory({open, close, playing, canSwap, toast, showForge=fa
       }
       return;
     }
-    if(showForge&&tab==='bag'){renderForgeStock('rain');renderForgeStock('mirror');}
+    if(showForge&&tab==='bag'){
+      renderForgeStock('dragon');updateDragonMeters();renderForgeStock('bow');renderForgeStock('chicken');renderForgeStock('rush');renderForgeStock('magnet');renderForgeStock('factory');
+      renderForgeStock('rain');renderForgeStock('mirror');
+    }
     for (const [id, w] of Object.entries(tab==='fusion'?FUSION_WEAPONS:WEAPONS)) {
       const stock = wallet.stock[id] || 0, selected = wallet.selected === id;
       const superWeapon=Object.hasOwn(SUPER_WEAPONS,id);
@@ -383,6 +403,7 @@ export function createArmory({open, close, playing, canSwap, toast, showForge=fa
   window.addEventListener('storage', e => { if (e.key === key || e.key === null) read(); });
   setInterval(() => {
     refreshHud();
+    if(!panel.hidden&&dragonMeters.size)updateDragonMeters();
     if (!expiring && wallet.active && !active()) {
       expiring = true;
       change({type:'expire'}).catch(() => {}).finally(() => { expiring = false; });

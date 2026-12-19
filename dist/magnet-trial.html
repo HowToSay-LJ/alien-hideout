@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>万磁天兵锤 · 独立试玩存档</title>
+<body style="background:#112539;color:#92efff;font:20px system-ui;text-align:center;padding-top:25vh"><h1>万磁天兵锤</h1><p id="status">正在载入独立试玩存档…</p>
+<script type="module">
+import {newWallet} from './armory-state.js';
+import {WALLET} from './save-store.js';
+import {createItem} from './forge-state.js?v=forge-50';
+const status=document.getElementById('status');
+if(location.origin!=='http://127.0.0.1:4294'){
+ location.replace('http://127.0.0.1:4294/magnet-trial.html');
+}else{
+ const key='magnet-trial-v1';
+ const old=localStorage.getItem(WALLET);
+ if(old&&!localStorage.getItem(key)){
+   status.textContent='这里已有其他存档，未覆盖。';
+ }else{
+   const wallet=old?JSON.parse(old):newWallet();
+   if(!wallet.forge?.items?.some(i=>i.id==='magnet-demo'&&i.durability>0)){
+     const item=createItem(wallet,{id:'magnet-demo',kind:'magnet',ms:3000,errors:0,setting:'normal',points:{power:36,speed:14,life:10,copies:40}});
+     item.trialSupply=1000;
+   }
+   wallet.forge.selected='magnet-demo';
+   localStorage.setItem(key,'1');
+   localStorage.setItem(WALLET,JSON.stringify(wallet));
+   location.replace('./?v=forge-50&explore=third&trial=magnet');
+ }
+}
+</script></body></html>

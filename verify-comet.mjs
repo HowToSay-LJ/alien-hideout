@@ -3,15 +3,15 @@ import * as T from './dist/vendor/three.module.js';
 import {types,stats,emptyPoints,createItem,spendSwing,usesLeft,hitVisitor,currentItem} from './dist/forge-state.js';
 import {createComets,throwAim,visitorsInReach} from './dist/forge-play.js';
 const base={kind:'comet',...stats('comet',emptyPoints())};
-assert.deepEqual(base,{kind:'comet',power:50,speed:.7,life:10,range:15});
+assert.deepEqual(base,{kind:'comet',power:50,speed:.7,life:15,range:15});
 for(const w of Object.values(types))if(w!==types.comet&&w!==types.rain)assert(w.speed>base.speed&&w.range<15);
 const make=(id,p)=>({id,kind:'comet',ms:3000,errors:0,points:{...emptyPoints(),...p}});
 let w={coins:54321};
 const upgraded=createItem(w,make('far',{life:20,range:80}));
-assert.equal(upgraded.quantity,30);assert.equal(upgraded.range,55);assert.equal(upgraded.durability,undefined);
+assert.equal(upgraded.quantity,35);assert.equal(upgraded.range,55);assert.equal(upgraded.durability,undefined);
 const stack=createItem(w,make('basic',{speed:100}));
-assert.equal(stack.quantity,10);assert.equal(stack.range,15);
-for(let i=9;i>0;i--){
+assert.equal(stack.quantity,15);assert.equal(stack.range,15);
+for(let i=stack.life-1;i>0;i--){
  const result=spendSwing(w,stack.id);assert.equal(usesLeft(result),i);assert(!result.broken);
  w=JSON.parse(JSON.stringify(w));assert.equal(currentItem(w).quantity,i);
 }

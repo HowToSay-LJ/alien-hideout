@@ -2,15 +2,20 @@ import * as T from './vendor/three.module.js';
 import {NUKE_RADIUS,NUKE_DROP_SECONDS} from './nuke-state.js';
 export class NukeSystem{
  constructor(scene,onImpact){this.scene=scene;this.onImpact=onImpact;this.drops=[];this.effects=[];}
- launch(point,floor){
+ launch(point,floor,origin=null){
   const group=new T.Group(),shell=new T.MeshStandardMaterial({color:0xdab063,roughness:.7}),dark=new T.MeshStandardMaterial({color:0x38463e,roughness:.8});
   const body=new T.Mesh(new T.CylinderGeometry(1,1,4,8),shell);group.add(body);
   const nose=new T.Mesh(new T.ConeGeometry(1,1.8,8),dark);nose.rotation.z=Math.PI;nose.position.y=-2.8;group.add(nose);
   for(const turn of [0,Math.PI/2]){const fin=new T.Mesh(new T.BoxGeometry(3.6,1.3,.18),dark);fin.position.y=1.4;fin.rotation.y=turn;group.add(fin);}
-  group.position.copy(point).add(new T.Vector3(0,65,0));this.scene.add(group);this.drops.push({group,point:point.clone(),floor,age:0});
+  if(origin){
+    group.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),point.clone().sub(origin).normalize());
+    const band=new T.Mesh(new T.TorusGeometry(1.04,.09,8,32),new T.MeshBasicMaterial({color:0xffdb70}));
+    band.rotation.x=Math.PI/2;group.add(band);
+  }
+  group.position.copy(origin??point.clone().add(new T.Vector3(0,65,0)));this.scene.add(group);this.drops.push({group,point:point.clone(),origin:group.position.clone(),floor,age:0});
  }
  step(seconds){
-  const pending=[];for(const drop of this.drops){drop.age+=seconds;const t=Math.min(1,drop.age/NUKE_DROP_SECONDS);drop.group.position.copy(drop.point).add(new T.Vector3(0,65*(1-t*t),0));if(t===1){this.disposeGroup(drop.group);this.explode(drop.point);this.onImpact(drop.point,drop.floor);}else pending.push(drop);}this.drops=pending;
+  const pending=[];for(const drop of this.drops){drop.age+=seconds;const t=Math.min(1,drop.age/NUKE_DROP_SECONDS);drop.group.position.lerpVectors(drop.origin,drop.point,t*t);if(t===1){this.disposeGroup(drop.group);this.explode(drop.point);this.onImpact(drop.point,drop.floor);}else pending.push(drop);}this.drops=pending;
  }
  explode(point){
   const group=new T.Group();group.position.copy(point);this.scene.add(group);

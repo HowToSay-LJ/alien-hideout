@@ -23,6 +23,20 @@ walker.position.set(-8,0,0);for(let i=0;i<500;i++)walker.step(1/60,1,0,0);assert
 const straight=new Walker(scene),diagonal=new Walker(scene);straight.position.set(-8,0,8);diagonal.position.copy(straight.position);
 for(let i=0;i<30;i++){straight.step(1/60,1,0,0);diagonal.step(1/60,1,1,0);}
 assert(Math.abs(straight.position.distanceTo(new T.Vector3(-8,0,8))-diagonal.position.distanceTo(new T.Vector3(-8,0,8)))<.01,'Diagonal walking cannot be faster');
+const mount=new Walker(scene);
+mount.position.set(0,0,0);
+for(let i=0;i<60;i++)mount.fly(1/60,0,0,0,1);
+assert(Math.abs(mount.position.y-8)<1e-5);
+const height=mount.position.y;
+for(let i=0;i<30;i++)mount.fly(1/60,1,0,0,0);
+assert.equal(mount.position.y,height);
+assert(mount.position.z < -3,'Dragon clears low walls');
+for(let i=0;i<120;i++)mount.fly(1/60,0,0,0,-1);
+assert(mount.grounded&&mount.position.y===0);
+for(let i=0;i<360;i++)mount.fly(1/60,0,0,0,1);
+assert.equal(mount.position.y,40);
+for(let i=0;i<200;i++)mount.step(1/60,0,0,0);
+assert(mount.grounded&&mount.position.y===0,'Dismount at altitude');
 let floors=0;
 for(let level=0;level<LEVELS.length;level++){
  const world=createWorld(level,1234,5678);
@@ -30,6 +44,16 @@ for(let level=0;level<LEVELS.length;level++){
   setWorldFloor(world,floor);const group=world.floors?.[floor]?.group||world.group,baseY=world.floors?.[floor]?.baseY||0;
   addWalkAccess(group,level===12?floor:level,baseY);if(world.floors?.[floor]?.merged)connectWalkDecks(group,baseY);
   const area=new WalkScene(group,baseY),player=new Walker(area);assert(area.validPosition(player.position.toArray()),LEVELS[level].name+' safe spawn');
+  const flying=new Walker(area);
+  for(let i=0;i<30;i++)flying.fly(1/60,0,0,0,1);
+  assert(flying.position.y>player.position.y+.1,LEVELS[level].name+' lift at spawn '+floor);
+  const hover=flying.position.y;
+  flying.fly(1/60,0,0,0,0);assert.equal(flying.position.y,hover);
+  for(let i=0;i<45;i++)flying.fly(1/60,0,0,0,-1);
+  assert(flying.grounded,LEVELS[level].name+' dragon landing '+floor);
+  for(let i=0;i<60;i++)flying.fly(1/60,0,0,0,1);
+  for(let i=0;i<300&&!flying.grounded;i++)flying.landDragon(1/60);
+  assert(flying.grounded&&flying.velocityY===0,LEVELS[level].name+' automatic landing '+floor);
   const start=player.position.clone();for(let i=0;i<20;i++)player.step(1/60,1,0,player.spawn.yaw);
   assert(player.position.distanceTo(start)>.15,LEVELS[level].name+' spawn must have room to walk');
   player.jump();for(let i=0;i<120;i++)player.step(1/60,0,0,player.spawn.yaw);

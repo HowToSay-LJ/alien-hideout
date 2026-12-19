@@ -63,9 +63,9 @@ export class WalkScene{
   for(const hit of hits){const normal=hit.face?.normal.clone().transformDirection(hit.object.matrixWorld);if(normal?.y>.5)return hit.point.y;}
   return null;
  }
- clear(x,z,y){
+ clear(x,z,y,height=PLAYER_HEIGHT){
   for(const e of this.near(x,z,PLAYER_RADIUS)){
-   if(e.terrain||e.box.max.y<=y+STEP_HEIGHT+.015||e.box.min.y>=y+PLAYER_HEIGHT-.02)continue;
+   if(e.terrain||e.box.max.y<=y+STEP_HEIGHT+.015||e.box.min.y>=y+height-.02)continue;
    const dx=Math.max(e.box.min.x-x,0,x-e.box.max.x),dz=Math.max(e.box.min.z-z,0,z-e.box.max.z);
    if(dx*dx+dz*dz<PLAYER_RADIUS**2)return false;
   }return true;
@@ -108,8 +108,66 @@ export class Walker{
  backScale=1;
  sideScale=1;
  constructor(scene,saved){this.scene=scene;this.spawn=scene.spawn();this.position=this.spawn.position.clone();this.velocityY=0;this.grounded=true;this.distance=0;this.climbing=false;this.climbHold=0;if(scene.validPosition(saved?.position))this.position.fromArray(saved.position);const ground=scene.ground(this.position.x,this.position.z,this.position.y+.025);this.grounded=ground!==null&&Math.abs(ground-this.position.y)<.03;}
+ landDragon(dt){
+  const p=this.position,area=this.scene;
+  this.velocityY=0;this.climbHold=0;this.climbing=false;
+  const support=(x,z)=>area.ground(x,z,p.y+.1);
+  let ground=support(p.x,p.z);
+  const speed=6*Math.min(dt,.1);
+  // A ledge can be clear under the center while still catching the rider's side.
+  if(ground===null||!area.clear(p.x,p.z,Math.max(ground,p.y-speed))){
+    for(let ring=1;ring<=12;ring++){
+      for(let i=0;i<16;i++){
+        const angle=i*Math.PI/8,dx=Math.cos(angle),dz=Math.sin(angle);
+        const x=p.x+dx*ring*.35,z=p.z+dz*ring*.35,h=support(x,z);
+        if(h===null||!area.clear(x,z,h)||!area.clear(x,z,p.y))continue;
+        const move=Math.min(.35,dt*3);
+        if(!area.clear(p.x+dx*move,p.z+dz*move,p.y))continue;
+        p.x+=dx*move;p.z+=dz*move;this.grounded=false;return false;
+      }
+    }
+    return false;
+  }
+  const distance=Math.max(0,p.y-ground);
+  p.y=Math.max(ground,p.y-Math.min(speed,dt*(1+distance*2)));
+  this.flightHeight=p.y-ground;
+  this.grounded=this.flightHeight<.001;
+  if(this.grounded){p.y=ground;this.flightHeight=0;}
+  return this.grounded;
+ }
+ fly(dt,forward,strafe,yaw,lift,boost=1){
+  const p=this.position,area=this.scene;
+  const n=Math.max(1,Math.ceil(Math.min(dt,.1)/.012)),seconds=Math.min(dt,.1)/n;
+  const stride=WALK_SPEED*1.45*boost*this.walkScale*seconds/Math.max(1,Math.hypot(forward,strafe));
+  const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*strafe)*stride;
+  const dz=(-Math.cos(yaw)*forward+Math.sin(yaw)*strafe)*stride;
+  this.velocityY=0;this.climbing=false;this.climbHold=0;
+  const height=3.55,limit=area.baseY+40;
+  for(let i=0;i<n;i++){
+    if(lift>0){
+      const ceiling=area.ceiling(p.x,p.z,p.y+PLAYER_HEIGHT);
+      p.y=Math.max(p.y,Math.min(p.y+8*seconds,limit,ceiling-height));
+    }
+    for(const axis of ['x','z']){
+      const delta=axis==='x'?dx:dz;
+      if(!delta)continue;
+      const x=p.x+(axis==='x'?dx:0),z=p.z+(axis==='z'?dz:0);
+      const ground=area.ground(x,z,p.y+.15);
+      if(ground===null||ground>p.y+.015||!area.clear(x,z,p.y,height))continue;
+      p[axis]+=delta;this.distance+=Math.abs(delta);
+    }
+    const ground=area.ground(p.x,p.z,p.y+.1);
+    if(ground===null){this.reset();this.flightHeight=0;return;}
+    if(lift<0){
+      const next=Math.max(ground,p.y-8*seconds);
+      if(area.clear(p.x,p.z,next))p.y=next;
+    }
+    this.flightHeight=Math.max(0,p.y-ground);
+    this.grounded=this.flightHeight<.015;
+  }
+ }
  jump(){if(!this.grounded)return false;this.velocityY=JUMP_SPEED*this.jumpScale;this.grounded=false;return true;}
- step(dt,forward,strafe,yaw,climbHeld=false){
+ step(dt,forward,strafe,yaw,climbHeld=false,speedScale=1){
   this.climbHold=climbHeld?this.climbHold+Math.min(dt,.1):0;this.climbing=false;
   const count=Math.max(1,Math.ceil(Math.min(dt,.1)/.012)),seconds=Math.min(dt,.1)/count;
   const magnitude=Math.max(1,Math.hypot(forward,strafe));forward/=magnitude;strafe/=magnitude;
@@ -130,7 +188,7 @@ export class Walker{
      continue;
     }
    }
-   const stride=WALK_SPEED*this.walkScale*seconds;
+   const stride=WALK_SPEED*this.walkScale*speedScale*seconds;
    const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*strafe)*stride,dz=(-Math.cos(yaw)*forward+Math.sin(yaw)*strafe)*stride;
    for(const [axis,amount]of [['x',dx],['z',dz]]){
     if(Math.abs(amount)<1e-8)continue;

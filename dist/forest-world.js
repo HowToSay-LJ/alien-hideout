@@ -1,6 +1,7 @@
 import * as T from './vendor/three.module.js';
 import {random} from './puzzle-state.js';
 import {layer,doneCount,allDone,sigils,roads,test} from './forest-state.js';
+import {speciesOf} from './tree-species.js';
 import {times} from './forest-trials.js';
 
 const TAU=2*Math.PI, V=T.Vector3;
@@ -112,16 +113,16 @@ export function makeForest(s,lobby=false){
    tube(g,bark,0,h*.31,0,h*.029,h*.053,h*.62,7);
    for(let i=0;i<3;i++)tube(g,i===0?deep:i===1?c:tip,0,h*(.43+i*.208),0,.012*h,h*(.26-.048*i),h*.47,8);
  }
- function oakTree(p,x,z,h,c){
+ function oakTree(p,x,z,h,c,crown){
    const g=group(p,x,0,z);g.rotation.y=r()*TAU;
    tube(g,bark,0,h*.31,0,h*.044,h*.084,h*.62,8);
    for(let j=0;j<5;j++){
      const a=j*TAU/5,dx=Math.cos(a),dz=Math.sin(a),y=h*(.55+r()*.18);
      limb(g,bark,[0,.37*h,0],[dx*h*.24,y,dz*h*.24],h*.037);
      limb(g,bark,[0,.12*h,0],[dx*h*.146,.04,dz*h*.146],h*.046);
-     ball(g,j%2?c:leaf,dx*h*.22,y+.057*h,dz*h*.22,.252*h,.24*h,.235*h);
+     ball(g,j%2?c:crown??leaf,dx*h*.22,y+.057*h,dz*h*.22,.252*h,.24*h,.235*h);
    }
-   ball(g,tip,0,h*.86,0,h*.319,h*.269,h*.343);
+   ball(g,crown??tip,0,h*.86,0,h*.319,h*.269,h*.343);
    return g;
  }
  function flowers(p,x,z,c,a=1){
@@ -345,17 +346,51 @@ export function makeForest(s,lobby=false){
    }
  }
  let tree;
- if(kind==='grown'||kind==='garden'){
+ if(lobby||kind==='grown'||kind==='garden'){
    if(kind==='grown'&&!s.finishAt)arch('gate','通往下一层',5,-9.51,true);
-   const grove=group(root,-.82,0,-1.73);
+   const grove=group(root,lobby?0:-.82,0,lobby?-3.75:-1.73);
+   if(lobby)grove.scale.setScalar(.86);
+   const spec=speciesOf(s.species);
+   const crown=new T.Color(spec.color).lerp(new T.Color(0xfff3b2),.32).getHex();
    tube(grove,leaf,0,.08,0,3.41,3.74,.27,18);
    solid(-.82,-1.73,1.55,1.64,5);
-   tree=oakTree(grove,0,0,8.68,0x9cce56);
+   tree=oakTree(grove,0,0,s.species==='weapon'?9.35:8.68,spec.color,crown);
+   tree.rotation.y=0;
+   if(s.species==='bean'){
+     for(let i=0;i<18;i++)ball(tree,0x41965e,Math.cos(i*.6)*.57,.36+i*.24,Math.sin(i*.6)*.57,.17,.26,.17);
+   }
+   if(s.species==='forge'||s.species==='weapon'){
+     for(let i=0;i<7;i++){
+       const a=TAU*i/7;
+       tube(tree,spec.color,1.6*Math.cos(a),7.6,1.6*Math.sin(a),.02,1.2,3.8,5,.12).rotation.z=.22*Math.cos(a);
+     }
+   }
    for(let i=0;i<12;i++){
      const a=i*TAU/12;
      const x=Math.sin(a)*3.04,z=Math.cos(a)*3.04;
-     ball(tree,gold,x,4.79+r()*1.18,z,.32,.36,.33,.36);
-     if(i%2===0)lamp(tree,x,3.88,z);
+     const y=3.38+(i%3)*.48,fruit=group(tree,x,y,z),c=spec.accent;
+     tube(tree,wood,x,(y+5.82)/2,z,.021,.035,5.82-y,5);
+     fruit.rotation.y=a;
+     if(s.species==='weapon'){
+       box(fruit,0xe4f7ff,0,.1,0,.17,.77,.1,.26);
+       tube(fruit,0xe4f7ff,0,.59,0,0,.13,.23,4,.24);
+       box(fruit,c,0,-.27,0,.6,.11,.15,.2);box(fruit,bark,0,-.45,0,.12,.27,.13);
+       fruit.rotation.z=-.48;
+     }else if(s.species==='ingot'){
+       ball(fruit,c,0,0,0,.49,.22,.28,.38);
+       ball(fruit,0xffae23,0,.14,0,.26,.22,.21,.37);
+       for(const d of [-1,1])box(fruit,c,d*.36,.1,0,.19,.32,.34,.26).rotation.z=-d*.55;
+     }else if(s.species==='forge'){
+       for(const d of [-1,1])tube(fruit,c,0,d*.22,0,d>0?0:.31,d>0?.31:0,.44,5,.4);
+     }else if(s.species==='bean'){
+       for(let j=0;j<3;j++)ball(fruit,c,.06*j*j-.12,j*.25-.23,0,.18,.22,.17,.2);
+     }else if(s.species==='skill'){
+       ball(fruit,c,0,0,0,.24,.24,.24,.58);
+       ring(fruit,0x63edff,0,0,0,.39,.58).rotation.x=.38;
+     }else if(s.species==='rainbow'){
+       plate(fruit,'★',0,0,0,.42);
+     }else ball(fruit,gold,0,0,0,.32,.36,.33,.36);
+     moving.push(t=>{fruit.position.y=y+.07*Math.sin(t*1.8+i);fruit.rotation.y=a+.24*Math.sin(t+i);});
    }
    for(let i=0;i<10;i++)flowers(grove,3*Math.sin(i*TAU/10),3*Math.cos(i*TAU/10),berries[i%5],1.53);
    if(kind==='grown')moving.push((t,age)=>{const u=Math.min(1,age/1.66);tree.scale.setScalar(.04+.96*(1-(1-u)**3)+.05*Math.sin(Math.PI*u));});
@@ -426,5 +461,18 @@ export function makeHiker(){
    }
    tail.rotation.x=-.16-.21*amp+.13*Math.sin(t*4);
  }
- return {body,pose,hand:arms[1]};
+ function ride(amount){
+   torso.rotation.x=-.17*amount;
+   for(let i=0;i<2;i++){
+     const sign=i?1:-1;
+     const [hip,knee]=legs[i];
+     hip.rotation.z=sign*1.05*amount;
+     hip.rotation.x+=amount*(.72-hip.rotation.x);
+     knee.rotation.z=-sign*.86*amount;
+     knee.rotation.x+=amount*(-1.12-knee.rotation.x);
+     arms[i].rotation.x+=amount*(1.08-arms[i].rotation.x);
+     arms[i].rotation.z=sign*(.16+.22*amount);
+   }
+ }
+ return {body,pose,ride,hand:arms[1]};
 }

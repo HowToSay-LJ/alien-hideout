@@ -3,7 +3,8 @@ import {WalkScene,Walker} from './walking.js';
 import {newForest,layer,widths,landscapes,puzzleCount,fullTime,rewardRange,task,roomTitle,doneCount,test,interact,formatTime,duration,growTime} from './forest-state.js';
 import {riddles} from './forest-trials.js';
 import {makeForest,makeHiker} from './forest-world.js';
-import {harvest,watchForest,amountAt,gardenState,available,claimed,claimTree} from './forest-store.js';
+import {harvest,watchForest,amountAt,gardenState,available,claimed,claimTree,treeTotal,nextFruitAt} from './forest-store.js';
+import {trees,speciesOf,fruitRounds,isFruit,yieldSize,rewardText} from './tree-species.js';
 import {readRingWallet} from './ring-store.js';
 
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
@@ -20,12 +21,13 @@ const fmt=n=>n.toLocaleString('zh-CN');
 const key='alien-hideout:tree-style',clamp=T.MathUtils.clamp;
 let settings={};
 try{settings=JSON.parse(localStorage.getItem(key))||{};}catch{}
+let species=Object.hasOwn(trees,settings.species)?settings.species:'watch';
 let eye=settings.eye==='third'?'third':'first',branches=Number.isInteger(settings.n)?clamp(settings.n,1,10):1;
 let game,world,renderer,walker,width=1,height=1,mode='home',yaw=0,pitch=0,drag=null,hover=null,opened=0;
 let marked='',until=0,reportTimer,playback=0,finishing=false,audio,last=0,stamp=0,treeRows=[],dialogType='',contact='',touchTime=0;
 const playing=()=>mode==='play'&&!sheet.open&&!game.failed&&!game.finishAt&&!finishing&&!playback;
 const third=()=>mode!=='home'&&eye==='third';
-function store(){try{localStorage.setItem(key,JSON.stringify({eye,n:branches}));}catch{}}
+function store(){try{localStorage.setItem(key,JSON.stringify({eye,n:branches,species}));}catch{}}
 function notice(str,wrong=false,ms=2500){
  clearTimeout(reportTimer);txt('toast',str);$('toast').className=wrong?'wrong':'';$('toast').hidden=false;
  reportTimer=setTimeout(()=>$('toast').hidden=true,ms);
@@ -53,10 +55,10 @@ function modal(cap,title,body,buttons,type=''){
 sheet.oncancel=e=>{if(['failure','done','retry'].includes(dialogType))e.preventDefault();};
 function record(){
  try{
-   const w=readRingWallet(),{rows,wins}=gardenState(w,branches);
+   const w=readRingWallet(),{rows,wins}=gardenState(w,branches,Date.now(),species);
    treeRows=rows;
    txt('balance',fmt(w.coins+(w.saleQuarters??0)/4));
-   txt('treeCount',treeRows.length+' 棵生长中');
+   updateGardenBadge(Date.now());
    txt('winCount',wins+' 次通关');
    const viewed=mode==='garden'?game.tree.id:dialogType==='done'?game.id:null;
    if(viewed&&!rows.some(t=>t.id===viewed)){
@@ -67,22 +69,76 @@ function record(){
    if(dialogType==='garden'&&sheet.open)gardenList();
  }catch{txt('balance','读取失败');}
 }
+function treeIcon(spec){
+ const color='#'+spec.color.toString(16).padStart(6,'0'),fruit='#'+spec.accent.toString(16).padStart(6,'0');
+ return `<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse fill="#78a05c" cx="30" cy="54" rx="21" ry="4"/>
+ <path stroke="#764729" stroke-linecap="round" stroke-width="6" d="M30 52V22m0 20-11-10m11 11 12-12"/>
+ <g fill="${color}"><circle cx="17" cy="26" r="13"/><circle cx="42" cy="26" r="14"/><circle cx="30" cy="17" r="16"/></g>
+ <circle fill="${fruit}" stroke="#fff5ce" stroke-width="2" cx="30" cy="23" r="12"/>
+ <text x="30" y="28" fill="#373d30" text-anchor="middle" font-size="15" font-weight="bold">${spec.symbol}</text>
+ <g fill="${fruit}"><circle cx="14" cy="36" r="4"/><circle cx="46" cy="36" r="4"/></g></svg>`;
+}
+function pickSpecies(){
+ modal('迷途森林　/　'+branches+' 分支','选择树种','',[['返回']],'species');
+ const grid=document.createElement('div');grid.className='tree-grid';
+ for(const [id,spec] of Object.entries(trees)){
+   const b=document.createElement('button');b.className='tree-option';pressed(b,id===species);
+   b.innerHTML=treeIcon(spec)+'<span><b>'+spec.name+'</b><small>难度 '+(1+spec.rank)+' · '+puzzleCount(branches,id)+' 道谜</small><em>'+spec.fruit+'</em></span>';
+   b.onclick=()=>{sheet.close();dialogType='';species=id;store();home();};
+   grid.append(b);
+ }
+ $('info').replaceChildren(grid);
+}
+function updateGardenBadge(now){
+ const active=treeRows.filter(t=>now<t.at+growTime);
+ const ready=active.filter(t=>available(t,now)>0).length;
+ const label=ready?ready+' 棵可领取':active.length+' 棵生长中';
+ if($('treeCount').textContent!==label){
+   txt('treeCount',label);txt('midGarden',ready?'我的树林 · 可领 '+ready:'我的树林');
+   $('treeCount').classList.toggle('ready',!!ready);
+   $('midGarden').classList.toggle('ready',!!ready);
+ }
+}
+function nextFruitLabel(t,now){
+ const next=nextFruitAt(t,now);
+ return next===null?'已全部成熟':'下一份 '+formatTime(Math.ceil((next-now)/1000));
+}
+function rangeLabel(){
+ const low=fruitRounds*yieldSize(species,branches,0),high=fruitRounds*yieldSize(species,branches,1);
+ return (species==='skill'?'扫描和热成像各':species==='weapon'?'随机武器 × ':'')+(low===high?low:low+'～'+high)+
+  (species==='skill'?' 次':species==='weapon'?'':' '+speciesOf(species).fruit);
+}
 function choose(){
  for(const [i,b] of [...$('widths').children].entries())pressed(b,i+1===branches);
  for(const b of document.querySelectorAll('[data-eye]'))pressed(b,b.dataset.eye===eye);
  const {min,max}=rewardRange(branches);
  txt('rateRange','每秒 '+fmt(min)+'～'+fmt(max)+' 金币');
  txt('maxPayout','10 分钟最多 '+fmt(max*600)+' · 评分规则');
- txt('growth',widths(branches).length+' 层森林　·　林道 '+widths(branches).join(' → ')+' 条');
+ const spec=speciesOf(species);
+ $('treeIcon').innerHTML=treeIcon(spec);
+ txt('treeName',spec.name);
+ txt('treeRank','难度 '+(spec.rank+1)+' / 7 · '+spec.fruit);
+ if(spec.rank){
+   txt('rateRange','10 分钟共 '+rangeLabel());
+   txt('maxPayout','逐份积攒 · 随时领取 · 查看规则');
+ }
+ txt('growth',widths(branches).length+' 层 · '+puzzleCount(branches,species)+' 道谜 · 林道 '+widths(branches).join(' → '));
  record();
 }
 function setup(){
+ $('speciesBtn').onclick=pickSpecies;
  for(let n=1;n<=10;n++){
    const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-label',n+' 条分支');
    b.onclick=()=>{branches=n;choose();store();};$('widths').append(b);
  }
  for(const b of document.querySelectorAll('[data-eye]'))b.onclick=()=>{eye=b.dataset.eye;choose();store();};
  $('rules').onclick=()=>{
+   const spec=speciesOf(species);
+   if(spec.rank){
+     modal(spec.name+'　/　难度 '+(spec.rank+1),'10 分钟共 '+rangeLabel(),
+       spec.info+'\n\n每层的种园和露泉合计多 '+spec.rank+' 道谜。本局共 '+puzzleCount(branches,species)+' 道谜，满分用时 '+formatTime(fullTime(branches,species))+'。\n\n从 100 分起，每误点扣 5 分，超时每 5 秒扣 1 分。每增加 3 个分支或得分达到 80 分，奖励档位提高。武器和元宝每两档多结 5 件。\n\n每次成熟一份，存到「我的树林」。可随时领取已成熟的奖励，不会重置生长时间。离线也计时，10 分钟后自动补发未领的部分。',[['知道了']]);
+     return;
+   }
    const {min,max}=rewardRange(branches);
    modal('守望之树　/　'+branches+' 分支','每秒 '+fmt(min)+'～'+fmt(max)+' 金币',
     '本局共 '+puzzleCount(branches)+' 道小谜。用时不超过 '+formatTime(fullTime(branches))+' 且没有误点，可以拿满分。\n\n满分 100 分。每次误选图案或答错扣 5 分，超时每 5 秒扣 1 分，不足 5 秒也算。最低 1 分。分数越高，每秒存得越多。'+(branches>1?'从第二层起，选错树桩会回到第一层。':'')+
@@ -109,9 +165,10 @@ async function takeCoins(id,button){
  if(pendingClaims.has(id))return;
  pendingClaims.add(id);button.disabled=true;
  try{
+   const tree=treeRows.find(t=>t.id===id);
    const amount=await claimTree(id);
    if(!amount)record();
-   receipt(amount?'已领取 '+fmt(amount)+' 金币':'暂时没有可领取的金币。');
+   receipt(amount?'已领取 '+rewardText(tree,amount):'暂时没有可领取的奖励。');
    if(amount)note(4);
  }catch(e){receipt('未能领取。'+e.message,true);}
  finally{pendingClaims.delete(id);tick();}
@@ -123,13 +180,13 @@ function gardenList(){
    const row=document.createElement('div');row.className='row';
    const show=document.createElement('button');show.textContent='看树';
    show.onclick=()=>{sheet.close();dialogType='';viewTree(t.id);};
-   const title=document.createElement('strong');title.textContent='第 '+t.number+' 棵　·　'+t.n+' 分支';
+   const title=document.createElement('strong');title.textContent=speciesOf(t.species).name+' · '+t.n+' 分支 · 第 '+t.number+' 棵';
    const status=document.createElement('div');status.dataset.index=index;
    if(mode!=='play')row.append(show);
    row.append(title,status);
-   const meter=document.createElement('meter');meter.max=t.rate*600;row.append(meter);
+   const meter=document.createElement('meter');meter.max=treeTotal(t);row.append(meter);
    const take=document.createElement('button');
-   take.className='take';take.textContent='领取金币';
+   take.className='take';take.textContent='领取奖励';
    take.onclick=()=>takeCoins(t.id,take);
    row.append(take);list.append(row);
  }
@@ -140,6 +197,7 @@ function tickGarden(){
    const t=treeRows[Number(item.dataset.index)];if(!t)continue;
    const now=Date.now(),value=amountAt(t,now),left=Math.max(0,Math.ceil((t.at+growTime-now)/1000));
    item.textContent='每秒 '+fmt(t.rate)+' · 已领 '+fmt(claimed(t))+' · 剩余 '+formatTime(left)+'\n用时 '+formatTime(t.seconds)+' · 误点 '+t.misses+' 次';
+   if(isFruit(t))item.textContent='已存 '+rewardText(t,available(t,now))+' · 已领 '+fmt(claimed(t))+' / '+fmt(treeTotal(t))+' 份\n'+nextFruitLabel(t,now)+' · 剩余 '+formatTime(left);
    item.nextElementSibling.value=value;
    updateTake(item.parentElement.querySelector('.take'),t,now);
  }
@@ -147,7 +205,7 @@ function tickGarden(){
 function updateTake(button,t,now){
  const amount=available(t,now),busy=pendingClaims.has(t.id);
  button.disabled=busy||!amount;
- const label=busy?'领取中…':amount?'领取 '+fmt(amount)+' 金币':'正在积攒金币…';
+ const label=busy?'领取中…':amount?'领取 '+rewardText(t,amount):isFruit(t)?(claimed(t)===treeTotal(t)?'已全部领取':'果实生长中…'):'正在积攒金币…';
  if(button.textContent!==label)button.textContent=label;
 }
 function clear(){
@@ -157,11 +215,11 @@ function clear(){
 function home(){
  clear();mode='home';finishing=false;
  $('home').hidden=$('legend').hidden=false;$('adventure').hidden=true;
- game=newForest(branches,239811,'preview');choose();loadRoom(true);
+ game=newForest(branches,239811,'preview',Date.now(),species);choose();loadRoom(true);
 }
 function start(){
  clear();mode='play';finishing=false;store();
- game=newForest(branches,seed(),crypto.randomUUID());
+ game=newForest(branches,seed(),crypto.randomUUID(),Date.now(),species);
  $('home').hidden=$('legend').hidden=true;$('adventure').hidden=false;
  loadRoom(true);status();canvas.focus({preventScroll:true});
 }
@@ -169,7 +227,7 @@ function viewTree(id){
  record();
  const t=treeRows.find(row=>row.id===id);
  if(!t){home();return;}
- clear();mode='garden';game=newForest(t.n,t.at>>>0,'gallery');game.room='garden';game.tree=t;
+ clear();mode='garden';game=newForest(t.n,t.at>>>0,'gallery',Date.now(),t.species);game.room='garden';game.tree=t;
  game.depth=game.layers.length-1;
  $('home').hidden=$('legend').hidden=true;$('adventure').hidden=false;
  loadRoom(true);status();
@@ -179,8 +237,8 @@ function status(){
  txt('level',watching?'我的树林':'第 '+(game.depth+1)+' / '+game.layers.length+' 层');
  txt('progress',l.branches.length+' 条林道');
  $('bars').innerHTML=game.layers.map((l,i)=>'<i class="'+(l.planted?'done':i===game.depth?'current':'')+'"></i>').join('');
- txt('place',watching?'守望之树':roomTitle(game));
- txt('sub',watching?'每秒 '+fmt(game.tree.rate)+' 金币':q?'第 '+(a.index+1)+' / '+a.tests.length+' 谜 · '+riddles[q.kind]:game.room==='cross'?'树种 '+(l.sites[0].done?'✓':'—')+'　露水 '+(l.sites[1].done?'✓':'—'):'');
+ txt('place',watching?speciesOf(game.tree.species).name:roomTitle(game));
+ txt('sub',watching?(isFruit(game.tree)?'共结 '+rewardText(game.tree,treeTotal(game.tree)):'每秒 '+fmt(game.tree.rate)+' 金币'):q?'第 '+(a.index+1)+' / '+a.tests.length+' 谜 · '+riddles[q.kind]:game.room==='cross'?'树种 '+(l.sites[0].done?'✓':'—')+'　露水 '+(l.sites[1].done?'✓':'—'):'');
  const [title,help]=watching?['','']:task(game);
  txt('goal',title);txt('instruction',help);
  $('watch').hidden=watching;
@@ -195,14 +253,16 @@ function status(){
  tick();
 }
 function tick(){
+ updateGardenBadge(Date.now());
  if(mode==='play'){
    txt('elapsed',formatTime(duration(game)));txt('errors','误点 '+game.misses+' 次');
  }
  if(mode==='garden'){
    const t=game.tree,now=Date.now(),secs=Math.max(0,Math.ceil((t.at+growTime-now)/1000));
    if(!secs){record();return;}
-   txt('goal','可领 '+fmt(available(t,now))+' 金币');
-   txt('instruction','已领 '+fmt(claimed(t))+' 金币 · 剩余 '+formatTime(secs)+'。到期自动补发余款。');
+   txt('goal','可领 '+rewardText(t,available(t,now)));
+   txt('instruction','已领 '+rewardText(t,claimed(t))+' · 剩余 '+formatTime(secs)+'。到期自动补发。');
+   if(isFruit(t))txt('instruction',nextFruitLabel(t,now)+' · 已领 '+fmt(claimed(t))+' 份 · 剩余 '+formatTime(secs));
    updateTake($('takeCoins'),t,now);
  }
  if((dialogType==='garden'||dialogType==='done')&&sheet.open){
@@ -274,11 +334,12 @@ function mark(n,ms){
  }
  marked=n.id;until=performance.now()+ms;
 }
+import {modeRules} from './game-settings.js';
 function hint(){
  if(!playing())return;
  const [,description,id]=task(game);
  const n=world.nodes.get(id);
- mark(n,5000);notice(description,false,5000);
+ mark(n,5000*modeRules().hint);notice(description,false,5000*modeRules().hint);
 }
 function listen(){
  if(!playing()||test(game)?.kind!==0)return;
@@ -305,7 +366,7 @@ function route(){
 function quit(){
  if(mode==='garden'){home();return;}
  if(sheet.open||finishing||game.finishAt||game.failed)return;
- modal('本局用时 '+formatTime(duration(game)),'离开迷途森林？','本局尚未通关，退出后会从第一层重新开始。已经种下的通关树会继续储存金币。',[['继续探索'],['退出本局',home]]);
+ modal('本局用时 '+formatTime(duration(game)),'离开迷途森林？','本局尚未通关，退出后会从第一层重新开始。已经种下的树会继续生长。',[['继续探索'],['退出本局',home]]);
 }
 async function finish(){
  if(finishing)return;finishing=true;const s=game;
@@ -314,13 +375,19 @@ async function finish(){
    record();
    await new Promise(resolve=>setTimeout(resolve,Math.max(0,1850-(performance.now()-opened))));
    if(s!==game)return;
-   if(claimed(tree)>=tree.rate*600||Date.now()>=tree.at+growTime){home();return;}
+   if(claimed(tree)>=treeTotal(tree)||Date.now()>=tree.at+growTime){home();return;}
    note(5);finishing=false;
+   if(isFruit(tree)){
+     modal(speciesOf(tree.species).name+'　/　'+s.n+' 分支通关','共结 '+rewardText(tree,treeTotal(tree)),
+       '用时 '+formatTime(tree.seconds)+'　·　误点 '+tree.misses+' 次\n每次存入 '+rewardText(tree,1)+'，在「我的树林」随时领取。10 分钟后自动补发剩余奖励。\n'+speciesOf(tree.species).info,
+       [['看树并领取',()=>viewTree(s.id)],['再种一棵',home]],'done');
+     return;
+   }
    modal('守望之树　/　'+s.n+' 分支通关','每秒存 '+fmt(tree.rate)+' 金币',
      '用时 '+formatTime(tree.seconds)+'　·　误点 '+tree.misses+' 次\n10 分钟共存 '+fmt(tree.rate*600)+' 金币。可以随时到「我的树林」领取，到期补发剩余金币，树随即消失。',[['看看我的树',()=>viewTree(s.id)],['再种一棵',home]],'done');
  }catch(e){
    finishing=false;
-   modal('守望之树','暂时没能保存',e.message+'\n请重试，重复保存不会多发金币。',[['重新保存',finish],['退出本局',home]],'retry');
+   modal(speciesOf(s.species).name,'暂时没能保存',e.message+'\n请重试，重复保存不会多发奖励。',[['重新保存',finish],['退出本局',home]],'retry');
  }
 }
 function use(id){
@@ -420,7 +487,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('blur',()=>{keys.clear();hover=drag=null;});
 window.addEventListener('storage',record);
-window.addEventListener('forest-payment',e=>{record();receipt('守望之树已到期，剩余 '+fmt(e.detail)+' 金币已到账。');});
+window.addEventListener('forest-payment',e=>{record();receipt('树木已到期，已补发 '+e.detail+'。');});
 window.addEventListener('pageshow',e=>{if(e.persisted)record();});
 function overlays(now){
  $('pin').hidden=$('tooltip').hidden=true;

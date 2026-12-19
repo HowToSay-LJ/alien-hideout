@@ -7,7 +7,11 @@ export function crewSize(run,item){
  return run.mirrorCrews?.[item.id]??0;
 }
 export function splitMirrors(run,item,captures){
- if(item.broken){delete run.mirrorCrews?.[item.id];return 0;}
+ if(item.broken){
+   delete run.mirrorCrews?.[item.id];
+   delete run.mirrorSwings?.[item.id];
+   return 0;
+ }
  const added=captures*item.copies;
  if(added)(run.mirrorCrews??={})[item.id]=crewSize(run,item)+added;
  return added;
@@ -21,19 +25,29 @@ export function planMirrors(item,targets,run,origin){
    if(hp>0)choices.push({a,point,hp,distance:point.distanceToSquared(origin),damage:0,attacks:0});
  }
  choices.sort((a,b)=>a.distance-b.distance||a.a.id-b.a.id);
- const limit=Math.min(item.durability,1+crewSize(run,item));
- let count=0;
+ const limit=1+crewSize(run,item);
+ // The owner goes first. Only copies assigned an attack advance their own counter.
+ const swings=run.mirrorSwings?.[item.id]?.slice()??[];
+ let count=0,wear=0;
  // Share targets only after everyone has a target. Resolve each visitor once.
- while(count<limit){
+ while(count<limit&&wear<item.durability){
    const before=count;
    for(const hit of choices){
      if(hit.damage>=hit.hp)continue;
      hit.damage=++hit.attacks*item.power;
-     if(++count===limit)break;
+     if(count===0)wear++;
+     else{
+       const slot=count-1;
+       swings[slot]=((swings[slot]??0)+1)%10;
+       if(swings[slot]===0)wear++;
+     }
+     if(++count===limit||wear===item.durability)break;
    }
    if(before===count)break;
  }
- return {count,hits:choices.filter(h=>h.attacks)};
+ return {count,wear,hits:choices.filter(h=>h.attacks),commit(){
+   if(count>1)(run.mirrorSwings??={})[item.id]=swings;
+ }};
 }
 
 // Animate one copy of the actual explorer rig, then instance its posed parts.
@@ -67,7 +81,7 @@ export function mirrorView(scene,sword){
  }
  function frame(dt,time,eye,crew){
    age+=dt;
-   // The sword holds at most 1,000 attacks. Extra idle copies stay in reserve.
+   // Limit rendered instances only. All copies participate in attack planning.
    const count=Math.min(crew,1000);
    trail.visible=age<.32;trail.material.opacity=Math.max(0,1-age/.32);
    root.visible=count>0||trail.visible;

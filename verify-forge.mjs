@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as T from './dist/vendor/three.module.js';
-import {types,axes,used,emptyPoints,performanceScore,beginTest,press,stats,addPoints,reachOf,createItem,currentItem,hitVisitor,restoreHits} from './dist/forge-state.js';
+import {upgradeForgeLife,types,axes,used,emptyPoints,performanceScore,beginTest,press,stats,addPoints,reachOf,createItem,currentItem,hitVisitor,restoreHits} from './dist/forge-state.js';
 import {finishForge,equipItem,readForgeWallet,useSwing} from './dist/forge-store.js';
 import {visitorsInReach,createExplorer} from './dist/forge-play.js';
 import {WALLET,capture} from './dist/save-store.js';
@@ -9,7 +9,23 @@ import {freshMission,recordSwarmCapture} from './dist/mission.js';
 import {restoreProgress} from './dist/progress.js';
 
 assert.deepEqual(axes,['power','speed','life','range']);
-for(const kind of Object.keys(types).filter(k=>k!=='rain')){
+for(const [kind,life,max] of [['dragon',3000,500],['wand',500,300],['jiang',1000,500]]){
+ assert.equal(stats(kind,emptyPoints(kind)).life,life);
+ assert.equal(performanceScore(4000,0,kind).points,max);
+}
+for(const kind of Object.keys(types).filter(k=>!['jiang','dragon','wand','bow'].includes(k))){
+ const key=['rain','comet'].includes(kind)?'quantity':'durability';
+ const points={...emptyPoints(kind),life:2};
+ const oldMax=kind==='rain'?5:kind==='comet'?12:118;
+ const item={kind,id:'old',life:oldMax,[key]:oldMax-2,points};
+ const saved={forge:{items:[item],selected:item.id}};
+ assert(upgradeForgeLife(saved));
+ assert.equal(item.life,stats(kind,points).life);
+ assert.equal(item[key],item.life-2);
+ assert(!upgradeForgeLife(saved));
+ assert.equal(currentItem(saved),item);
+}
+for(const kind of Object.keys(types).filter(k=>!['rain','jiang','dragon','wand','bow'].includes(k))){
  const s=beginTest(kind,2000);
  assert.equal(s.targets.length,10);
  assert.equal(new Set(s.targets).size,3);
@@ -20,10 +36,10 @@ for(const kind of Object.keys(types).filter(k=>k!=='rain')){
  assert.equal(press(s,1,6200),null);
  const p=emptyPoints();
  assert.equal(addPoints(p,'life',101,100),100);
- assert.equal(stats(kind,p).life,kind==='comet'?110:1000);
+ assert.equal(stats(kind,p).life,kind==='comet'?115:1050);
  assert.equal(addPoints(p,'range',1,100),0);
  assert.equal(used(p),100);
- assert.equal(stats(kind,emptyPoints()).life,kind==='comet'?10:100);
+ assert.equal(stats(kind,emptyPoints()).life,kind==='comet'?15:150);
  assert.equal(reachOf({kind}),types[kind].range);
  if(kind!=='mirror')assert.equal(stats(kind,{...emptyPoints(),range:100}).range,types[kind].range+(kind==='comet'?50:5));
 }
@@ -36,7 +52,7 @@ assert(types.spear.speed>types.sword.speed&&types.sword.speed>types.great.speed)
 assert(types.spear.power<types.sword.power&&types.sword.power<types.great.power);
 const draft={id:'test',kind:'sword',ms:4000,errors:0,points:{power:35,speed:25,life:0,range:40}};
 assert.throws(()=>createItem({}, {...draft,points:emptyPoints()}));
-const wallet={...newWallet(),coins:432100,saleQuarters:2,treeTest:[1,2,3]};
+const wallet={...newWallet(),coins:432100,saleQuarters:2,treeTest:[1,2,3],forgeMaterials:{wood:7,iron:12,steel:2}};
 globalThis.localStorage={
  [WALLET]:JSON.stringify(wallet),
  getItem(k){return this[k]??null;},setItem(k,v){this[k]=v;}
@@ -53,7 +69,7 @@ assert(await equipItem(null));
 assert.equal(currentItem(readForgeWallet()),null);
 assert(await equipItem(item.id));
 assert.equal(await useSwing(item.id,()=>false),null);
-for(let i=99;i>=1;i--){
+for(let i=item.life-1;i>=1;i--){
  const swing=await useSwing(item.id,()=>true);
  assert.equal(swing.durability,i);assert(!swing.broken);
 }
@@ -140,8 +156,8 @@ wall.position.z=1;group.add(wall);group.updateMatrixWorld();
 assert.deepEqual(ids('orbit'),[2,6,9]);
 assert(types.orbit.range>types.spear.range&&types.orbit.speed<types.great.speed&&types.orbit.power<types.sword.power);
 const nova=await finishForge({...draft,id:'nova',kind:'orbit',points:{...emptyPoints(),power:100}});
-assert.equal(nova.durability,100);
-for(let i=0;i<99;i++)await useSwing(nova.id,()=>true);
+assert.equal(nova.durability,150);
+for(let i=0;i<nova.life-1;i++)await useSwing(nova.id,()=>true);
 const targets=visitorsInReach(world,walker,camera,0,nova);
 const finalSwing=await useSwing(nova.id,()=>true);
 assert(finalSwing.broken);assert.equal(currentItem(readForgeWallet()),null);
