@@ -1,5 +1,17 @@
 // Original faceted illustrations for the fantasy collectibles.
 export function relic(kind){
+ if(kind==='capsule')return `<g transform="rotate(-14)" stroke="#261a3b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+ <path fill="#473369" d="M-58 36H22L-9 128H-56L-42 68Z"/><path fill="#f780a3" d="M-50 77L-23 83L-32 116H-57Z"/>
+ <path fill="#ac87ff" d="M32-9H103V49H32Z"/><rect x="84" y="-21" width="24" height="80" rx="9" fill="#ffe260"/>
+ <path fill="#92effb" d="M-72-8A64 64 0 1 1 42-9Z"/>
+ <circle fill="#79ffc4" cx="-48" cy="-34" r="18"/><circle fill="#ffbb37" cx="11" cy="-32" r="18"/>
+ <path fill="#ff83b7" d="M-40-49L-52-91Q-54-111-38-101L-24-74L-19-107Q-14-124-4-109L-4-67Q15-44-6-35H-37Z"/>
+ <path stroke="#321e46" d="M-34-57V-53M-16-59V-55"/><path stroke="#fff" fill="none" d="M-60-71Q-49-99-27-102"/>
+ <path fill="#ff5c91" d="M-93-12L58-20L67 52L-88 66Z"/><path fill="#ffeec1" d="M-98-14L60-24L62-5L-96 5Z"/>
+ <circle cx="-25" cy="31" r="28" fill="#563375"/><circle cx="-25" cy="31" r="20" fill="#ffb238"/>
+ <rect x="-50" y="23" width="50" height="14" rx="6" fill="#fffbb9" transform="rotate(-30 -25 30)"/>
+ <path stroke="#fff2af" stroke-width="9" d="M21 14H43M24 30H35"/>
+ </g>`;
  if(kind==='factory')return `<g transform="rotate(19)" stroke="#0d2031" stroke-width="5" stroke-linejoin="round">
  <path fill="#37546e" d="M-39 43L-15 42L-28 133L-75 121Z M29 29H62L76 96L34 103Z"/>
  <path fill="#78a6be" d="M-61 19L-45-108L27-132L74 5Z"/>
@@ -158,6 +170,7 @@ export function icon(kind){
  return '<svg viewBox="-132 -155 264 310" aria-hidden="true">'+relic(kind)+'</svg>';
 }
 export function patternIcon(pattern){
+ if(pattern==='capsule')return icon('capsule');
  if(pattern==='factory')return icon('factory');
  if(pattern==='magnet')return icon('magnet');
  if(pattern==='chicken')return icon('chicken');
@@ -173,7 +186,7 @@ export function patternIcon(pattern){
  return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#ffffff55" stroke-dasharray="3 4"/><g stroke="currentColor" stroke-width="1.8" fill="currentColor" fill-opacity=".25">'+shape+'</g><circle cx="32" cy="32" r="7" fill="#201c29"/><path d="M32 25L37 36 32 34 27 36Z" fill="white"/></svg>';
 }
 export function workshop(kind){
- const color={factory:'#ffbd59',rush:'#5dffad',magnet:'#58edff',spear:'#60f7d3',sword:'#9aabff',great:'#ff9a49',orbit:'#eb8dff',comet:'#56dcff',rain:'#ffcc58',mirror:'#64ffde',jiang:'#ffc768',wand:'#ba8cff',dragon:'#6efabd',bow:'#7edfff',chicken:'#ffde51'}[kind];
+ const color={capsule:'#ff74ad',factory:'#ffbd59',rush:'#5dffad',magnet:'#58edff',spear:'#60f7d3',sword:'#9aabff',great:'#ff9a49',orbit:'#eb8dff',comet:'#56dcff',rain:'#ffcc58',mirror:'#64ffde',jiang:'#ffc768',wand:'#ba8cff',dragon:'#6efabd',bow:'#7edfff',chicken:'#ffde51'}[kind];
  let ticks='',rocks='',dust='';
  for(let i=0;i<48;i++)ticks+='<path transform="rotate('+i*7.5+')" d="M0 -147v'+(i%6===0?13:i%2===0?7:4)+'" stroke="#fdd39f" stroke-width="'+(i%6===0?3:1)+'"/>';
  for(let i=0;i<13;i++){

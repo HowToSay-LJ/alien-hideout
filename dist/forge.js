@@ -52,6 +52,7 @@ function show(section){
  if(innerWidth<=740&&section!=='intro')$(section).scrollIntoView({block:'center'});
 }
 const descriptions={
+ capsule:['怪兽扭蛋 · 三只合成','按 F 选址，再按 F 建厂。每 3 秒扭出一只怪兽，三只同款自动合成皇冠巨兽。靠近机器按 F 锁定搭配。凑够 3 只，按 G 全员变成追敌小火车！'],
  factory:['固定厂房 · 自动组军','按 F 选址，绿色时再按 F 建厂。靠近厂门按 F，点击「配置」选择五级弹药、建造四台设备、搭配 12 件装备。左键发射追踪主炮。每次击败随机回收材料。'],
  rush:['周身横扫 · 自动追击','按住左键或 K 连斩。初始每秒 5 剑，每挥一剑增加 0.1 剑/秒，挥空也能加速。松手保留攻速，重新挑战归零。'],
  magnet:['磁力震击 · 机械军团','左键震击周围 12 米，击败后回收碎片。[ ] 选兵，K 制造，B 自动制造，G 合体，Y 驾驶机甲，F 万磁风暴，T 钢铁洪流。'],
@@ -92,7 +93,7 @@ function showRecipe(w){
 function choose(k){
  kind=k;
  const throwing=kind==='comet';
- $('specialPreview').hidden=!['jiang','wand','dragon','magnet','factory'].includes(kind);
+ $('specialPreview').hidden=!['jiang','wand','dragon','magnet','factory','capsule'].includes(kind);
  $('specialPreview').querySelector('summary').textContent=kind==='wand'?'魔法图鉴 · 36 种魔法自由融合':'专属技能 · 4 招合计 100 点';
  if(kind==='dragon'){
    $('specialPreview').querySelector('summary').textContent='五行龙谱 · 查看五种绝技';
@@ -139,9 +140,16 @@ function choose(k){
    text('pointNote','每点可加 1% 基础攻击或发射速度、9 耐久或 0.05 米蛋雷爆炸半径。每发弹射、每批 10 颗蛋或每次大招各消耗 1 耐久。');
    text('equipNote','左键蓄力松开射鸡，右键连下蛋，T 千鸡大雨，Y 骑鸡或下来，空格跳跃。充气 10 秒会炸飞自己！');
  }
+ if(kind==='capsule'){
+   $('specialPreview').querySelector('summary').textContent='九款怪兽 · 看看扭蛋里有什么';
+   $('specialSkills').innerHTML='<p>拳击兔冲上去打弹簧拳，喇叭蛙震响一圈声波，吐司鲨一次能往三张脸上拍面包。</p><p>轮滑鞋跑得快，弹簧腿攻击 +50%，飞碟能飞、射程 +8 米。两部分自由搭配，锁定一项多花 1 个零件。每击败一位访客得 3 个零件，开厂后每 5 秒另送 1 个。</p><p>三只同款合成一只 4 倍攻击的皇冠巨兽。也可以关闭合成，拉一列超长的怪兽小火车！</p>';
+   text('scopeNote','锻造点强化手里的扭蛋炮。每加 2 点攻击，怪兽的基础攻击也增加 1 点。');
+   text('pointNote','每点加 1 炮击、0.03 攻速、9 耐久或 1 米射程。怪兽也会继承一半的攻击加点。');
+   text('equipNote','左键或 K 发射追踪扭蛋，每发消耗 1 耐久。F 建厂或进厂，B 取消选址。按 G 发车 8 秒，结束后冷却 16 秒。换层时带着怪兽走，原厂继续生产。');
+ }
  if(kind==='factory'){
-   $('specialPreview').querySelector('summary').textContent='生产路线 · 五种弹药与四台设备';
-   $('specialSkills').innerHTML='<p>一级弹　弹壳 + 火药，1.5 秒出兵<br>二级弹　室外退火炉先炼出钢水，再配双基火药<br>三级弹　星砂熔炉，电弧跳跃<br>四级弹　光晶压铸机，光束打击<br>五级弹　星核装配塔，最多同时打击 7 人</p><p>每级弹药都要在厂外建同级压弹机。一级可直接压弹，二至五级先加工中间材料。成品弹跨层共享。四台加工设备都在厂外独立建造。退火炉直接燃烧，另外三台用能量转换器单独充能。备料齐全时所有配装每 1.5 秒出一名士兵。高级装备消耗更稀有的材料，能量块最稀有。换装只影响后续士兵。</p>';
+   $('specialPreview').querySelector('summary').textContent='生产路线 · 五级弹药和两种原子弹';
+   $('specialSkills').innerHTML='<p>一级弹　弹壳 + 火药，1.5 秒出兵<br>二级弹　室外退火炉先炼出钢水，再配双基火药<br>三级弹　星砂熔炉，电弧跳跃<br>四级弹　光晶压铸机，光束打击<br>五级弹　星核装配塔，最多同时打击 7 人</p><p>每级弹药都要在厂外建同级压弹机。一级可直接压弹，二至五级先加工中间材料。成品弹跨层共享。四台加工设备都在厂外独立建造。退火炉直接燃烧，另外三台用能量转换器单独充能。备料齐全时所有配装每 1.5 秒出一名士兵。高级装备消耗更稀有的材料，能量块最稀有。换装只影响后续士兵。</p><p>厂内点击「原子弹」，用 2 个光晶坯或 1 个星核芯直接在厂内生产。瞄准后 G 投放光晶原子弹（60 米），Shift + G 投放星核原子弹（85 米）。清除范围内的同层访客并摧毁建筑。</p>';
    text('scopeNote','10～100 点可强化主炮攻击、攻速、耐久和射程。');
    text('pointNote','每点可加 1 攻击、0.03 攻速、9 耐久或 1 米射程。');
    text('equipNote','每层可建一座固定厂房，士兵从厂门出发。B 取消选址，左键或 K 开炮。每炮消耗 1 耐久，士兵自动战斗不扣耐久。离层后继续生产。随行兵一起换层，离开后新造的兵等你回来再归队。各层共用材料、设备和能量。');

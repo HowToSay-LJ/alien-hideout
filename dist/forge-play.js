@@ -84,6 +84,21 @@ export function makeRelic(kind){
    const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,flatShading:true,emissive:color,emissiveIntensity:glow,roughness:.38,metalness:.32}));
    m.position.y=y;root.add(m);return m;
  }
+ if(kind==='capsule'){
+   part(new T.CylinderGeometry(.056,.078,.38,10),0x402a63,-.08);
+   part(new T.BoxGeometry(.36,.29,.56),0xff558d,.2);
+   part(new T.SphereGeometry(.215,14,10),0x77e4fa,.43,.18);
+   for(const x of [-1,1]){
+     const ear=part(new T.SphereGeometry(.046,8,6),0xff92bf,.62);
+     ear.position.x=x*.086;ear.scale.y=3;ear.rotation.z=-x*.24;
+     part(new T.SphereGeometry(.03,8,6),0x352547,.47).position.set(x*.075,.47,.2);
+   }
+   const muzzle=part(new T.CylinderGeometry(.15,.16,.31,12),0x6d49bc,.2);
+   muzzle.rotation.x=Math.PI/2;muzzle.position.z=-.36;
+   const rim=part(new T.TorusGeometry(.15,.045,6,14),0xffd85e,.2,.38);
+   rim.position.z=-.53;
+   return root;
+ }
  if(kind==='factory'){
    part(new T.BoxGeometry(.4,.42,.69),0x243956,.21);
    part(new T.BoxGeometry(.45,.18,.58),0xe69630,.28);
@@ -387,14 +402,14 @@ export function createExplorer(scene){
    }
    traveled=walker.distance;
    const phase=now<animEnd?(animEnd-now)/animDuration:0;
-   trail.show(walker.position,lastKind==='factory'||lastKind==='bow'||lastKind==='dragon'||lastKind==='wand'||lastKind==='comet'||lastKind==='rain'?0:phase);
+   trail.show(walker.position,lastKind==='capsule'||lastKind==='factory'||lastKind==='bow'||lastKind==='dragon'||lastKind==='wand'||lastKind==='comet'||lastKind==='rain'?0:phase);
    actor.hand.rotation.y=0;
    const selected=phase?lastKind:kind;
    const wave=Math.sin(Math.PI*phase);
    inHand.visible=!!selected;
    if(!selected)return;
    for(const id in models)for(const m of models[id])m.visible=id===selected;
-   if(selected==='factory'){
+   if(selected==='factory'||selected==='capsule'){
      if(actor.body.visible){
        actor.hand.rotation.x=1.27;inHand.rotation.set(-1.27,0,0);inHand.position.set(.07,-.65,0);
      }else{

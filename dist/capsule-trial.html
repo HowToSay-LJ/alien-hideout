@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>怪兽扭蛋厂 · 独立试玩</title>
+<body style="background:#241935;color:#ffda65;font:18px system-ui;text-align:center;padding:24vh 1rem">
+<h1>怪兽扭蛋厂</h1><p id="status">正在取出扭蛋炮…</p>
+<script type="module">
+import {newWallet} from './armory-state.js';
+import {WALLET} from './save-store.js';
+import {createItem} from './forge-state.js?v=forge-63';
+const url='http://127.0.0.1:4294';
+if(location.origin!==url)location.replace(url+'/capsule-trial.html');
+else try{
+ await navigator.locks.request(WALLET,()=>{
+   const key='magnet-trial-v1',raw=localStorage.getItem(WALLET);
+   if(raw&&!localStorage.getItem(key))throw Error('这里已有其他存档，未覆盖。');
+   const w=raw?JSON.parse(raw):newWallet();
+   const id='capsule-demo';
+   let item=w.forge?.items?.find(i=>i.id===id);
+   if(!item)item=createItem(w,{id,kind:'capsule',ms:3000,errors:0,setting:'normal',points:{power:30,speed:20,range:30,life:20}});
+   item.durability=item.life;w.forge.selected=id;
+   localStorage.setItem(key,'1');localStorage.setItem(WALLET,JSON.stringify(w));
+ });
+ location.replace('./?v=forge-63&explore=third&trial=capsule');
+}catch(e){document.getElementById('status').textContent=e.message;}
+</script></body></html>

@@ -3,7 +3,7 @@
 <script type="module">
 import {newWallet} from './armory-state.js';
 import {WALLET} from './save-store.js';
-import {createItem} from './forge-state.js?v=forge-62';
+import {createItem} from './forge-state.js?v=forge-67';
 const status=document.getElementById('status');
 if(location.origin!=='http://127.0.0.1:4294'){
  location.replace('http://127.0.0.1:4294/factory-trial.html');
@@ -21,7 +21,7 @@ if(location.origin!=='http://127.0.0.1:4294'){
    wallet.forge.items.find(i=>i.id==='factory-demo').facDemo=true;wallet.forge.selected='factory-demo';
    localStorage.setItem(key,'1');
    localStorage.setItem(WALLET,JSON.stringify(wallet));
-   location.replace('./?v=forge-62&explore=third&trial=factory');
+   location.replace('./?v=forge-67&explore=third&trial=factory');
  }
 }
 </script></body></html>

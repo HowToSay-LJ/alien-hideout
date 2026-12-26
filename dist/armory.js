@@ -173,7 +173,7 @@ export function createArmory({open, close, playing, canSwap, toast, showForge=fa
     const title=document.createElement('div');
     title.className='rain-stock-title';
     const total=items.reduce((n,item)=>n+(kind==='rain'?item.quantity:item.durability),0);
-    title.innerHTML='<b>'+name+' · '+items.length+' 件</b><span>共剩 '+total+(kind==='rain'?' 次':' 耐久')+'</span><a href="./forge.html?v=forge-50&kind='+kind+'">继续锻造 ↗</a>';
+    title.innerHTML='<b>'+name+' · '+items.length+' 件</b><span>共剩 '+total+(kind==='rain'?' 次':' 耐久')+'</span><a href="./forge.html?v=forge-63&kind='+kind+'">继续锻造 ↗</a>';
     list.append(title);
     if(!items.length)return;
     const group=document.createElement('div');
@@ -187,9 +187,9 @@ export function createArmory({open, close, playing, canSwap, toast, showForge=fa
       const row=document.createElement('article');
       row.className='armory-card rain-stock-item';
       row.classList.toggle('equipped',selected);
-      row.innerHTML='<span class="armory-glyph">'+icon(kind)+'</span><div><h3>'+types[kind].title+' · '+name+' '+(items.length-index)+'</h3><small></small><p>普通关探索可用 · '+(kind==='factory'?'F 选址建厂 · 厂门旁按 F 配置 · 左键追踪炮':kind==='rush'?'按住左键或 K 自动追击 · 每挥一剑攻速 +0.1 · 每秒消耗 1 耐久':kind==='magnet'?'左键震击 · [ ] 选兵 · K 造兵 · B 自动 · G 合体 · Y 驾驶 · F 风暴 · T 集火':chicken?'按住左键充气 · 右键下蛋 · T 千鸡雨 · Shift+T 万鸡雨 · Y 骑鸡 · F 轰炸机':bow?'自动追踪 · 每轮最多 '+bowCount(item)+' 箭 · J 暂停':dragon?'[ ] 换龙，K 召唤，Y 选龙骑乘，空格升、X 降，Shift+K 召五龙，G 合体，Shift+G 五行太阳':mirror?'自动寻访，按 J 暂停':'每次十剑，10 秒后落地')+'</p></div>';
+      row.innerHTML='<span class="armory-glyph">'+icon(kind)+'</span><div><h3>'+types[kind].title+' · '+name+' '+(items.length-index)+'</h3><small></small><p>普通关探索可用 · '+(kind==='capsule'?'F 建厂或配对 · 左键扭蛋炮 · G 怪兽列车':kind==='factory'?'F 选址建厂 · 厂门旁按 F 配置 · 左键追踪炮 · G 光晶 / Shift+G 星核原子弹':kind==='rush'?'按住左键或 K 自动追击 · 每挥一剑攻速 +0.1 · 每秒消耗 1 耐久':kind==='magnet'?'左键震击 · [ ] 选兵 · K 造兵 · B 自动 · G 合体 · Y 驾驶 · F 风暴 · T 集火':chicken?'按住左键充气 · 右键下蛋 · T 千鸡雨 · Shift+T 万鸡雨 · Y 骑鸡 · F 轰炸机':bow?'自动追踪 · 每轮最多 '+bowCount(item)+' 箭 · J 暂停':dragon?'[ ] 换龙，K 召唤，Y 选龙骑乘，空格升、X 降，Shift+K 召五龙，G 合体，Shift+G 五行太阳':mirror?'自动寻访，按 J 暂停':'每次十剑，10 秒后落地')+'</p></div>';
       if(dragon)dragonMeters.set(row.querySelector('small'),item);
-      else if(kind==='factory')row.querySelector('small').textContent='耐久 '+item.durability+' / '+item.life+' · 主炮 '+item.power+' · 射程 '+item.range+' 米';
+      else if(kind==='factory'||kind==='capsule')row.querySelector('small').textContent='耐久 '+item.durability+' / '+item.life+' · 主炮 '+item.power+' · 射程 '+item.range+' 米';
       else if(kind==='rush')row.querySelector('small').textContent='耐久 '+item.durability+' / '+item.life+' · 单剑 '+item.power+' · 初始每秒 '+item.speed+' 剑 · '+item.range+' 米';
       else if(kind==='magnet')row.querySelector('small').textContent='耐久 '+item.durability+' / '+item.life+' · 攻击 '+item.power+' · 每次击败 +'+item.copies+' 碎片';
       else if(chicken)row.querySelector('small').textContent='耐久 '+item.durability+' / '+item.life+' · 攻击 '+item.power+' · 蛋雷半径 '+item.range+' 米';
@@ -204,7 +204,7 @@ export function createArmory({open, close, playing, canSwap, toast, showForge=fa
         const offset=group.scrollTop,outer=list.scrollTop;
         try{
           const ok=await equipItem(selected?null:item.id);
-          notice.textContent=!ok?'该件已用完，请重新选择。':selected?'已卸下'+name+'。':kind==='factory'?'已装备星铸兵工厂，按 F 选址建厂。':kind==='rush'?'已装备无限加速剑，按住左键连斩。':kind==='magnet'?'已装备万磁天兵锤！':chicken?'疯狂尖叫鸡已装备！':bow?'已装备星轨神弓，进入探索后自动追踪。':dragon?'已装备五行龙杖，返回探索后按 K 召龙。':mirror?'已装备镜像剑，进入普通关探索自动开始。':'已装备随机落点剑，剩余 '+item.quantity+' 次。进入普通关探索即可使用。';
+          notice.textContent=!ok?'该件已用完，请重新选择。':selected?'已卸下'+name+'。':kind==='capsule'?'已装备怪兽扭蛋厂，按 F 找空地开工！':kind==='factory'?'已装备星铸兵工厂，按 F 选址建厂。':kind==='rush'?'已装备无限加速剑，按住左键连斩。':kind==='magnet'?'已装备万磁天兵锤！':chicken?'疯狂尖叫鸡已装备！':bow?'已装备星轨神弓，进入探索后自动追踪。':dragon?'已装备五行龙杖，返回探索后按 K 召龙。':mirror?'已装备镜像剑，进入普通关探索自动开始。':'已装备随机落点剑，剩余 '+item.quantity+' 次。进入普通关探索即可使用。';
         }catch{notice.textContent='保存失败，请再试一次。';}
         finally{
           pending=false;read();
@@ -254,7 +254,7 @@ export function createArmory({open, close, playing, canSwap, toast, showForge=fa
       return;
     }
     if(showForge&&tab==='bag'){
-      renderForgeStock('dragon');updateDragonMeters();renderForgeStock('bow');renderForgeStock('chicken');renderForgeStock('rush');renderForgeStock('magnet');renderForgeStock('factory');
+      renderForgeStock('dragon');updateDragonMeters();renderForgeStock('bow');renderForgeStock('chicken');renderForgeStock('rush');renderForgeStock('magnet');renderForgeStock('factory');renderForgeStock('capsule');
       renderForgeStock('rain');renderForgeStock('mirror');
     }
     for (const [id, w] of Object.entries(tab==='fusion'?FUSION_WEAPONS:WEAPONS)) {

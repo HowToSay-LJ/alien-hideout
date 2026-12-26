@@ -15,22 +15,22 @@ export function restoreNukeBlasts(value,used,floors){return Array.isArray(value)
 function protectedObject(object){for(let p=object;p;p=p.parent)if(p.userData.alien||p.userData.pickup||p.userData.background||p.userData.swarm||p.userData.drone||p.userData.nukeEffect)return true;return false;}
 // Keep the load-bearing ground, including the decks below the other floors.
 // The full height of this floor's blast area is cleared, including rooftop visitors.
-export function destroyNukeTerrain(world,center,floor){
+export function destroyNukeTerrain(world,center,floor,radius=NUKE_RADIUS){
  const group=world.floors?.[floor]?.group||world.group,baseY=world.floors?.[floor]?.baseY||0,removed=[];
  group.updateWorldMatrix(true,true);
- group.traverse(o=>{if(!o.isMesh||o.userData.nukeDestroyed||protectedObject(o))return;const box=new T.Box3().setFromObject(o),dx=Math.max(box.min.x-center.x,0,center.x-box.max.x),dz=Math.max(box.min.z-center.z,0,center.z-box.max.z);if(box.max.y<=baseY+.55||Math.hypot(dx,dz)>NUKE_RADIUS)return;o.userData.nukeDestroyed=true;o.visible=false;removed.push(o);});
+ group.traverse(o=>{if(!o.isMesh||o.userData.nukeDestroyed||protectedObject(o))return;const box=new T.Box3().setFromObject(o),dx=Math.max(box.min.x-center.x,0,center.x-box.max.x),dz=Math.max(box.min.z-center.z,0,center.z-box.max.z);if(box.max.y<=baseY+.55||Math.hypot(dx,dz)>radius)return;o.userData.nukeDestroyed=true;o.visible=false;removed.push(o);});
  return removed;
 }
 // Clip a round scorch mark to each real ground deck; it cannot float beyond
 // the map boundary or cover a neighboring segment of the combined finale.
-export function addNukeScorch(world,center,floor){
+export function addNukeScorch(world,center,floor,radius=NUKE_RADIUS){
  const group=world.floors?.[floor]?.group||world.group,baseY=world.floors?.[floor]?.baseY||0,grounds=[];
  group.updateWorldMatrix(true,true);
- group.traverse(o=>{if(!o.isMesh||protectedObject(o)||o.geometry.type!=='BoxGeometry')return;const box=new T.Box3().setFromObject(o),size=box.getSize(new T.Vector3());if(size.x>10&&size.z>10&&size.y>=.7&&Math.abs(box.max.y-baseY)<.06&&box.distanceToPoint(new T.Vector3(center.x,baseY,center.z))<=NUKE_RADIUS)grounds.push(o);});
+ group.traverse(o=>{if(!o.isMesh||protectedObject(o)||o.geometry.type!=='BoxGeometry')return;const box=new T.Box3().setFromObject(o),size=box.getSize(new T.Vector3());if(size.x>10&&size.z>10&&size.y>=.7&&Math.abs(box.max.y-baseY)<.06&&box.distanceToPoint(new T.Vector3(center.x,baseY,center.z))<=radius)grounds.push(o);});
  const result=[];
  for(const ground of grounds){
   ground.geometry.computeBoundingBox();const b=ground.geometry.boundingBox,inverse=ground.matrixWorld.clone().invert();
-  let polygon=Array.from({length:64},(_,i)=>new T.Vector3(center.x+Math.cos(i*Math.PI/32)*NUKE_RADIUS,baseY+.06,center.z+Math.sin(i*Math.PI/32)*NUKE_RADIUS).applyMatrix4(inverse));
+  let polygon=Array.from({length:64},(_,i)=>new T.Vector3(center.x+Math.cos(i*Math.PI/32)*radius,baseY+.06,center.z+Math.sin(i*Math.PI/32)*radius).applyMatrix4(inverse));
   for(const [axis,edge,sign] of [['x',b.min.x,1],['x',b.max.x,-1],['z',b.min.z,1],['z',b.max.z,-1]]){
    const clipped=[];for(let i=0;i<polygon.length;i++){const a=polygon[i],next=polygon[(i+1)%polygon.length],inside=(a[axis]-edge)*sign>=0,nextInside=(next[axis]-edge)*sign>=0;if(inside)clipped.push(a);if(inside!==nextInside)clipped.push(a.clone().lerp(next,(edge-a[axis])/(next[axis]-a[axis])));}polygon=clipped;
   }
@@ -41,4 +41,4 @@ export function addNukeScorch(world,center,floor){
   const mark=new T.Mesh(geometry,new T.MeshBasicMaterial({color:0x564a3c,transparent:true,opacity:.62,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));mark.userData={nukeEffect:true,walkDecoration:true,ownedMaterial:true};group.add(mark);result.push(mark);
  }return result;
 }
-export function restoreNukeTerrain(world,blasts){for(const b of blasts||[]){const p=new T.Vector3(...b.point);destroyNukeTerrain(world,p,b.floor);addNukeScorch(world,p,b.floor);}}
+export function restoreNukeTerrain(world,blasts,radius=NUKE_RADIUS){for(const b of blasts||[]){const p=new T.Vector3(...b.point);destroyNukeTerrain(world,p,b.floor,radius);addNukeScorch(world,p,b.floor,radius);}}

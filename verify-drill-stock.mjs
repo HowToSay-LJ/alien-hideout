@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+globalThis.location={search:'?map=frontier'};
+const {siege}=await import('./dist/siege-state.js');
+const {dismantleSpare,craftDrill,veins,mine,packDrill}=await import('./dist/tribe-state.js');
+const {s,d}=siege(),r=s.realm,old=d.stock.slice();
+assert.equal(r.spareDrills,5);
+const go=i=>Object.assign(s.hero,{x:veins[i].x,z:veins[i].z});
+for(let i=0;i<5;i++){go(i);mine(s,d,true);mine(s,d,true);assert.equal(r.spareDrills,4-i);}
+go(5);mine(s,d,true);assert.equal(r.drills.length,5);
+assert.equal(siege(structuredClone(s)).s.realm.spareDrills,0);
+craftDrill(s,d);assert.deepEqual(d.stock,old);assert.equal(r.spareDrills,0);
+d.stock[40]=1;craftDrill(s,d);assert.equal(r.spareDrills,1);old[3]-=2;assert.deepEqual(d.stock,old);
+mine(s,d,true);packDrill(s,d);assert.equal(r.spareDrills,0);
+old[3]+=2;old[40]++;assert.deepEqual(d.stock,old);
+packDrill(s,d);dismantleSpare(s,d);assert.deepEqual(d.stock,old);
+craftDrill(s,d);assert.equal(r.spareDrills,1);
+dismantleSpare(s,d);assert.equal(r.spareDrills,0);assert.deepEqual(d.stock,old);
+const saved=siege(structuredClone(s));assert.deepEqual(saved.d.stock,old);assert.equal(saved.s.realm.spareDrills,0);
+go(0);d.stock[3]=0;d.stock[40]=0;packDrill(s,d);
+assert.equal(d.stock[3],2);assert.equal(d.stock[40],1);
+craftDrill(s,d);go(5);mine(s,d,true);assert.equal(r.spareDrills,0);
+assert.equal(d.stock[3]+d.stock[40],0);
+delete r.spareDrills;
+const loaded=siege(structuredClone(s));assert.equal(loaded.s.realm.spareDrills,5);assert.equal(loaded.s.realm.drills.length,5);
+console.log('PASS drill stock');

@@ -36,12 +36,13 @@ for(const kind of Object.keys(types).filter(k=>!['rain','jiang','dragon','wand',
  assert.equal(press(s,1,6200),null);
  const p=emptyPoints();
  assert.equal(addPoints(p,'life',101,100),100);
- assert.equal(stats(kind,p).life,kind==='comet'?115:1050);
+ const isPlant=['factory','capsule','magnet'].includes(kind);
+ assert.equal(stats(kind,p).life,kind==='comet'?115:isPlant?1700:1050);
  assert.equal(addPoints(p,'range',1,100),0);
  assert.equal(used(p),100);
- assert.equal(stats(kind,emptyPoints()).life,kind==='comet'?15:150);
+ assert.equal(stats(kind,emptyPoints()).life,kind==='comet'?15:isPlant?800:150);
  assert.equal(reachOf({kind}),types[kind].range);
- if(kind!=='mirror')assert.equal(stats(kind,{...emptyPoints(),range:100}).range,types[kind].range+(kind==='comet'?50:5));
+ if(kind!=='mirror')assert.equal(stats(kind,{...emptyPoints(),range:100}).range,types[kind].range+(kind==='comet'?50:kind==='magnet'?0:isPlant?100:5));
 }
 assert.equal(performanceScore(4000,0).points,100);
 assert.equal(performanceScore(4500,1).points,94);

@@ -3,6 +3,7 @@ import {blank,valid,wandStats} from './wand.js';
 import {dragonStats,dragonWear} from './dragons.js';
 export const bowCount=item=>Math.min(18,6+Math.floor((item.life-item.durability)/2));
 export const types={
+ capsule:{name:'怪兽扭蛋厂',title:'出格',pattern:'capsule',tag:'扭出怪兽 · 全员发车',color:'#ff85ac',power:40,speed:3,range:40},
  factory:{name:'星铸兵工厂',title:'列阵',pattern:'factory',tag:'自动造兵 · 自选配装',color:'#ffbd59',power:52,speed:3,range:45},
  rush:{name:'无限加速剑',title:'破风',pattern:'rush',tag:'每剑加速 · 本局保留',color:'#5dffad',power:18,speed:5,range:7},
  magnet:{name:'万磁天兵锤',title:'铁潮',pattern:'magnet',tag:'吸附碎片 · 组装军团',color:'#58edff',power:64,speed:2,range:12,copies:8},
@@ -63,7 +64,7 @@ export function upgradeForgeLife(w){
    const key=byCount(kind)?'quantity':'durability';
    const oldMax=kind==='rain'?3+points.life:kind==='comet'?10+points.life:100+9*points.life;
    if(item.life!==oldMax||!Number.isSafeInteger(item[key])||item[key]<=0||item[key]>oldMax)continue;
-   item.life=maxUses(kind,points.life);
+   item.life=stats(kind,points).life;
    item[key]+=item.life-oldMax;
    changed=true;
  }
@@ -74,6 +75,7 @@ export function stats(kind,p){
  if(kind==='wand')return wandStats(p);
  if(kind==='jiang')return kitStats(p);
  const base=types[kind],life=maxUses(kind,p.life);
+ if(kind==='capsule')return {power:40+p.power,speed:(300+3*p.speed)/100,range:40+p.range,life:800+9*p.life};
  if(kind==='factory')return {power:52+p.power,speed:3+p.speed*.03,range:45+p.range,life:800+9*p.life};
  if(kind==='bow')return {power:(4500+45*p.power)/100,speed:(400+4*p.speed)/100,range:100+p.range,life:600+9*p.life};
  if(kind==='magnet')return {power:64+p.power,speed:2+p.speed/50,life:800+9*p.life,copies:8+p.copies,range:12};

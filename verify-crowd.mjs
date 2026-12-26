@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {siege} from './dist/siege-state.js';
+import {profile} from './dist/factory-state.js';
+const b=siege(null,true),s=b.s,home=s.realm.clans[0];
+for(const c of s.realm.clans)c.next=10000;
+Object.assign(home,{x:-16,z:5,sortie:{target:2,returning:true,until:0},reserve:5});
+const unit={kind:'troop',b:profile(0,0),slot:0,hp:220,max:220,cool:0,yaw:0};
+for(let i=0;i<1500;i++)s.friends.push({...unit,id:++s.seq,x:(i%50-25)*.55,z:(Math.floor(i/50)-15)*.6+5});
+for(let i=0;i<5;i++)s.friends.push({...unit,id:++s.seq,x:10,z:5+i*.5,kind:'raider',ally:1,raidTarget:2});
+for(let i=0;i<60&&home.sortie;i++)b.step(.1);
+assert.equal(home.reserve,10);
+assert.equal(s.friends.length,1500);
+assert(s.friends.every(u=>u.hp===220));
+assert(!home.sortie);
+console.log('1500 troops, 5 returned',s.time);

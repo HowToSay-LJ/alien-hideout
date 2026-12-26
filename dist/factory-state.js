@@ -17,8 +17,14 @@ export const presses=[
  ['四级压弹机',{2:12,7:4,8:2}],
  ['五级压弹机',{2:18,7:8,8:5,9:2}]
 ];
+export const novas=[
+ {name:'光晶原子弹',radius:60,seconds:4,cost:{13:2}},
+ {name:'星核原子弹',radius:85,seconds:7,cost:{14:1}}
+];
 export const facilities=[...shops,...presses],pressTime=.5;
 export const assemblySeconds=1.5;
+const siegeHealth=[220,350,1200,4000,15000];
+export const troopHealth=(tier,mask=0)=>siegeHealth[tier]+(mask&8?80:0);
 export const ammo=[
  ['一级弹','轻装连射',16,assemblySeconds,{0:1,1:1}],
  ['二级弹','钢芯破甲',39,assemblySeconds,{11:1,4:1}],
@@ -42,13 +48,65 @@ export const gear=[
  ['分光棱镜',4,{9:1,8:3},'射速翻倍']
 ];
 export const color=['#80e6ce','#8dbcff','#cdabff','#ffc86c','#ff897c'];
+let independentFurnaces=false;
+export function hasFurnace(d,tier){
+ return tier===0||(tier>0&&tier<=d.level&&(!independentFurnaces||!!d.plants[tier-1]));
+}
+export const canInstallConverter=d=>independentFurnaces||d.level>0;
+const targetCount=[1,1,2,4,7];
+// The endless battlefield loads this catalogue before constructing any factories.
+export function enableSiegeTiers(){
+ independentFurnaces=true;
+ if(ammo.length>5)return;
+ const ranks=[
+   ['六','雷磁','电弧卫士',230,22000,9,'#45ccff'],
+   ['七','赤焰','熔岩突击兵',360,32000,11,'#ff632e'],
+   ['八','霜晶','极地重卫',540,50000,13,'#a8fbff'],
+   ['九','辉光','光矛骑士',800,75000,15,'#fff264'],
+   ['十','龙鳞','龙甲禁卫',1200,110000,18,'#65ff72'],
+   ['十一','紫电','雷霆猎手',1800,160000,21,'#ad81ff'],
+   ['十二','曜金','金甲统领',2600,230000,24,'#ffaa29'],
+   ['十三','星潮','深海战将',3800,330000,28,'#4381ff'],
+   ['十四','日冕','烈阳神卫',5500,480000,32,'#ff458d'],
+   ['十五','银河','银河元帅',8000,700000,38,'#fffae5'],
+   ['十六','苍雷','雷刃先锋',10000,850000,41,'#64dfff'],
+   ['十七','流火','赤羽重骑',12500,1050000,44,'#ff8052'],
+   ['十八','玄冰','冰川守卫',15500,1300000,47,'#94ffed'],
+   ['十九','紫曜','紫电裁决者',19000,1550000,50,'#bc8aff'],
+   ['二十','白金','白金统帅',24000,1900000,54,'#fff099'],
+   ['二十一','黑曜','黑曜猎手',29000,2300000,57,'#929eff'],
+   ['二十二','赤晶','赤晶破阵者',36000,2800000,60,'#ff4965'],
+   ['二十三','碧潮','潮汐督军',44000,3400000,63,'#39fadc'],
+   ['二十四','星砂','星砂天卫',54000,4100000,66,'#ffc392'],
+   ['二十五','极光','极光战神',66000,4900000,70,'#baef66'],
+   ['二十六','陨铁','陨星巨卫',81000,5900000,73,'#f69246'],
+   ['二十七','天狼','天狼将军',99000,7100000,76,'#67aeff'],
+   ['二十八','龙晶','龙晶神将',121000,8500000,79,'#fa80c6'],
+   ['二十九','耀阳','耀阳神王',148000,10100000,82,'#ffe245'],
+   ['三十','万星','万星大元帅',180000,12000000,86,'#efffff']
+ ];
+ ranks.forEach(([rank,metal,name,damage,hp,hits,tint],j)=>{
+   const step=j+1,rare=Math.ceil(step/3),tier=ammo.length;
+   parts.push(metal+'合金');
+   processes.push([{3:step+1,6:step,8:rare,9:rare},1]);
+   draw.push(35+j*5);
+   // Equipment costs rise more slowly than ammunition costs.
+   const metalParts=Math.round(8*j/9),fuel=Math.round(5*j/9);
+   const rings=Math.floor(j/3),core=Math.floor(j/4);
+   shops.push([metal+'熔炉',{2:22+metalParts,3:9+fuel,7:7+rings,8:5+rings,9:3+core},rank+'级弹 · '+name]);
+   presses.push([rank+'级压弹机',{2:20+metalParts,5:7+fuel,7:9+rings,8:6+rings,9:3+core}]);
+   ammo.push([rank+'级弹',name+' · 齐射 '+hits+' 人',damage,assemblySeconds,{[10+tier]:1,5:rare,7:rare}]);
+   siegeHealth.push(hp);targetCount.push(hits);color.push(tint);
+ });
+ facilities.splice(0,facilities.length,...shops,...presses);
+}
 export function factoryOf(run,item){
  const trial=item.facDemo===true;
  const base=(run.factories??={})[item.id]??={
-  stock:(trial?[1000,1000,800,800,600,500,400,300,200,100,300]:[10,10,4,2,3,0,0,0,0,0,1]).concat([0,0,0,0]),
-  autoSteel:true,smelted:0,jobs:[0,0,0,0],queue:[0,0,0,0],plants:facilities.map(()=>null),
-  magazines:ammo.map(()=>0),pressJobs:ammo.map(()=>0),pressQueue:ammo.map(()=>0),
-  sites:{},converter:false,energy:[0,0,0,0],
+  stock:(trial?[1000,1000,800,800,600,500,400,300,200,100,300]:[10,10,4,2,3,0,0,0,0,0,1]).concat(shops.map(()=>0)),
+  autoSteel:true,smelted:0,jobs:shops.map(()=>0),queue:shops.map(()=>0),plants:facilities.map(()=>null),
+  novaStock:[0,0],novaTime:[0,0],magazines:ammo.map(()=>0),pressJobs:ammo.map(()=>0),pressQueue:ammo.map(()=>0),
+  sites:{},converter:false,energy:shops.map(()=>0),
   level:0,lines:{},turn:0,credits:trial?200:0
  };
  return workshop(base,run.floor??0);
@@ -59,7 +117,7 @@ function workshop(base,index){
  const line=base.lines[index]??={tier:0,mask:0,progress:0,supply:0,paused:false,groups:{}};
  if(!Object.hasOwn(line,'network')){
    Object.defineProperties(line,{network:{value:base},floor:{value:Number(index)}});
-   for(const k of ['magazines','pressJobs','pressQueue','stock','sites','jobs','queue','autoSteel','smelted','plants','converter','energy','credits','level']){
+   for(const k of ['novaStock','novaTime','magazines','pressJobs','pressQueue','stock','sites','jobs','queue','autoSteel','smelted','plants','converter','energy','credits','level']){
      Object.defineProperty(line,k,{get:()=>base[k],set:v=>{base[k]=v;}});
    }
  }
@@ -94,7 +152,7 @@ function order(line){
  }
  return plan.recipe;
 }
-export function advanceFactories(run,item,dt){
+export function advanceFactories(run,item,dt,onRecruit){
  const base=run.factories?.[item.id];
  if(!base?.lines||!(dt>0))return false;
  const floors=Object.keys(base.sites);
@@ -103,10 +161,14 @@ export function advanceFactories(run,item,dt){
  while(dt>0){
    const step=Math.min(dt,.25);dt-=step;
    const start=base.turn%floors.length;
-   const wanted=[0,0,0,0],demand=[0,0,0,0,0];
+   const wanted=shops.map(()=>0),demand=ammo.map(()=>0);
    for(const i of floors){
      const line=workshop(base,i);
      if(!line.paused)demand[line.tier]++;
+   }
+   for(let i=0;i<2;i++)if(base.novaTime[i]>0){
+     base.novaTime[i]-=step;
+     if(base.novaTime[i]<1e-8){base.novaTime[i]=0;base.novaStock[i]++;}
    }
    // Steel runs independently of the active floor and troop orders.
    if(base.autoSteel&&base.plants[0]&&!base.jobs[0])startProcess(base,0);
@@ -117,7 +179,7 @@ export function advanceFactories(run,item,dt){
      }
    }
    for(let t=0;t<ammo.length;t++){
-     if(!base.plants[t+4])continue;
+     if(!base.plants[t+shops.length])continue;
      if(base.pressJobs[t]>0){
        base.pressJobs[t]=Math.max(0,base.pressJobs[t]-step);
        if(base.pressJobs[t]<1e-8){base.pressJobs[t]=0;base.magazines[t]++;}
@@ -135,6 +197,7 @@ export function advanceFactories(run,item,dt){
    for(let j=0;j<floors.length;j++){
      const pos=(start+j)%floors.length,line=workshop(base,floors[pos]);
      if(produce(line,order(line),step)){
+       onRecruit?.(line);
        if(line.floor===(run.floor??0))local=true;
        base.turn=(pos+1)%floors.length;
      }
@@ -150,7 +213,7 @@ export function gearCost(tier,i){
 }
 export function profile(tier,mask){
  const has=i=>(mask&(1<<i))!==0;
- const energy=[0,0,0,0];
+ const energy=shops.map(()=>0);
 
  const cost={};
 
@@ -163,13 +226,13 @@ export function profile(tier,mask){
  damage:Math.round((ammo[tier][2]+20*has(3))*(has(7)?1.6:1)),
  speed:(1+.25*has(1)+.5*has(5))*(has(11)?2:1),
  range:32+12*has(0)+45*has(8),move:7*(1+.6*has(2))*(has(9)?2:1),
- targets:[1,1,2,4,7][tier]+Number(has(6))+3*has(10),wing:has(9),pack:has(4)};
+ targets:targetCount[tier]+Number(has(6))+3*has(10),wing:has(9),pack:has(4)};
 }
 export const missing=(d,c)=>Object.keys(c).filter(k=>d.stock[k]<c[k]);
 export const countArmy=d=>Object.values(d.groups).reduce((a,b)=>a+b,0);
 function pay(d,c){for(const k in c)d.stock[k]-=c[k];}
 export function buildConverter(d){
- if(d.level<1||d.converter||missing(d,converterCost).length)return false;
+ if(!canInstallConverter(d)||d.converter||missing(d,converterCost).length)return false;
  pay(d,converterCost);d.converter=true;return true;
 }
 export function charge(d,i){
@@ -188,16 +251,34 @@ export function freeSite(d,pos){
 }
 export function placeFurnace(d,pos,i=0){
  if(!Number.isInteger(i)||!facilities[i]||d.plants[i]||!d.sites[d.floor]||!Array.isArray(pos)||pos.length!==3||!pos.every(Number.isFinite)||!freeSite(d,pos))return false;
- if(i>=4){
-   const t=i-4,c=presses[t][1];
+ if(i>=shops.length){
+   const t=i-shops.length,c=presses[t][1];
    if(t>d.level||(t&&!d.plants[t-1])||missing(d,c).length)return false;
    pay(d,c);
+ }else if(independentFurnaces){
+   const cost=shops[i][1];
+   if(missing(d,cost).length)return false;
+   pay(d,cost);
+   d.level=Math.max(d.level,i+1);
  }else if(i>d.level)return false;
  else if(i===d.level){
    if((i>0&&(!d.converter||!d.plants[i-1]))||missing(d,shops[i][1]).length)return false;
    pay(d,shops[i][1]);d.level++;
  }
  d.plants[i]=[d.floor,...pos];return true;
+}
+export function novaBlock(d,i){
+ const n=novas[i];
+ if(!d.sites[d.floor])return '先在本层建星铸兵工厂';
+ if(d.novaTime[i])return '凝聚中 · '+d.novaTime[i].toFixed(1)+' 秒';
+ const lack=missing(d,n.cost);
+ if(lack.length)return '缺 '+lack.map(k=>parts[k]).join('、');
+ return '';
+}
+export function makeNova(d,i){
+ if(!novas[i]||novaBlock(d,i))return false;
+ pay(d,novas[i].cost);d.novaTime[i]=novas[i].seconds;
+ return true;
 }
 export function processBlock(d,i){
  if(i>=d.level)return '未建造';
@@ -214,7 +295,7 @@ function startProcess(d,i){
 }
 export function processing(d,p){
  const t=p.tier,i=t-1;
- if(!d.plants[t+4])return '请在厂外建造'+presses[t][0];
+ if(!d.plants[t+shops.length])return '请在厂外建造'+presses[t][0];
  if(d.magazines[t])return '';
  if(d.pressJobs[t])return ammo[t][0]+'压制中';
  if(i<0||d.stock[11+i]){
@@ -225,32 +306,33 @@ export function processing(d,p){
  return d.jobs[i]?parts[11+i]+'加工中 '+d.jobs[i].toFixed(1)+' 秒':processBlock(d,i)||'等待加工'+parts[11+i];
 }
 export function select(d,tier,mask){
- if(tier<0||tier>d.level||gear.some((g,i)=>(mask>>i&1)&&g[1]>d.level))return;
+ if(!hasFurnace(d,tier)||gear.some((g,i)=>(mask>>i&1)&&!hasFurnace(d,g[1])))return;
  if(tier!==d.tier||mask!==d.mask)d.progress=0;
  d.tier=tier;d.mask=mask;
 }
 // Two hundred equally likely slots per independent roll.
 export const weights=[36,36,34,28,20,16,12,8,6,3,1];
 const pool=weights.flatMap((weight,i)=>Array(weight).fill(i));
-export function loot(d,bonus=false){
+export function loot(d,bonus=false,credits=1){
  const gain={};
 
  for(let i=0;i<(bonus?5:4);i++){
    const k=pool[Math.floor(Math.random()*pool.length)];
    d.stock[k]++;gain[k]=(gain[k]||0)+1;
  }
- d.credits++;
+ d.credits+=credits;
  return Object.entries(gain).map(([k,n])=>parts[k]+'+'+n).join(' ');
 }
 export const exchangeCost=[1,1,1,2,3,4,5,7,10,16,25];
 export function supply(d,k){
+ if(d.network?.frontier&&!d.network.recycle)return;
  if(!exchangeCost[k]||d.credits<exchangeCost[k])return;
  d.credits-=exchangeCost[k];d.stock[k]++;
 }
 export function produce(d,p,dt){
- d.supply+=dt;
+ if(!d.network.frontier)d.supply+=dt;
  if(d.supply>=3){d.supply-=3;d.stock[0]++;d.stock[1]++;}
- if(d.paused||!d.plants[4+p.tier]||!d.magazines[p.tier]||missing(d,p.cost).length||powerShortage(d,p))return false;
+ if(d.paused||!d.plants[shops.length+p.tier]||!d.magazines[p.tier]||missing(d,p.cost).length||powerShortage(d,p))return false;
  d.progress+=dt;
  if(d.progress+1e-8<p.seconds)return false;
  d.magazines[p.tier]--;pay(d,p.cost);p.energy.forEach((n,i)=>d.energy[i]-=n);d.progress=Math.max(0,d.progress-p.seconds);
@@ -261,12 +343,12 @@ export function produce(d,p,dt){
 export function restoreFactories(raw,current=0){
  const clean={};
  for(const [id,d] of Object.entries(raw??{})){
-   if(!/^[a-zA-Z0-9-]{1,80}$/.test(id)||!Array.isArray(d?.stock)||![10,11,parts.length].includes(d.stock.length)||!d.stock.every(n=>Number.isSafeInteger(n)&&n>=0)||!Number.isInteger(d.level)||d.level<0||d.level>4)continue;
+   if(!/^[a-zA-Z0-9-]{1,80}$/.test(id)||!Array.isArray(d?.stock)||!(d.stock.length<=parts.length&&[10,11,15,25,parts.length].includes(d.stock.length))||!d.stock.every(n=>Number.isSafeInteger(n)&&n>=0)||!Number.isInteger(d.level)||d.level<0||d.level>shops.length)continue;
    const stock=d.stock.slice();
    if(stock.length===10)stock.push(id==='factory-demo'?300:3);
    while(stock.length<parts.length)stock.push(0);
    const energy=shops.map((_,i)=>i>0&&i<d.level&&Number.isSafeInteger(d.energy?.[i])&&d.energy[i]>=0?d.energy[i]:0);
-   const f={stock,energy,converter:d.level>0&&d.converter===true,level:d.level,lines:{},turn:Number.isSafeInteger(d.turn)&&d.turn>=0?d.turn:0,credits:0};
+   const f={stock,energy,converter:canInstallConverter(d)&&d.converter===true,level:d.level,lines:{},turn:Number.isSafeInteger(d.turn)&&d.turn>=0?d.turn:0,credits:0};
    if(Number.isSafeInteger(d.credits)&&d.credits>=0)f.credits=d.credits;
    f.sites={};
    for(const [floor,pos] of Object.entries(d.sites??{})){
@@ -277,13 +359,18 @@ export function restoreFactories(raw,current=0){
    f.jobs=processes.map(([,time],i)=>i<f.level&&d.jobs?.[i]>0&&Number.isFinite(d.jobs[i])?Math.min(time,d.jobs[i]):0);
    f.queue=processes.map((_,i)=>i<f.level&&Number.isSafeInteger(d.queue?.[i])&&d.queue[i]>0?d.queue[i]:0);
    f.plants=facilities.map((_,i)=>{
-     const pos=d.plants?.[i]??(i===0?d.furnace:null);
-     return (i<4?i<f.level:i-4<=f.level)&&Array.isArray(pos)&&pos.length===4&&pos.every(Number.isFinite)&&f.sites[pos[0]]?pos:null;
+     // Presses follow the furnace array, whose length varies by save version.
+     const oldCount=d.plants?.length===9?4:d.plants?.length===29?14:shops.length;
+     const slot=i<shops.length?(i<oldCount?i:-1):oldCount+i-shops.length;
+     const pos=d.plants?.[slot]??(i===0?d.furnace:null);
+     return (i<shops.length?i<f.level:i-shops.length<=f.level)&&Array.isArray(pos)&&pos.length===4&&pos.every(Number.isFinite)&&f.sites[pos[0]]?pos:null;
    });
+   f.novaStock=novas.map((_,i)=>Number.isSafeInteger(d.novaStock?.[i])&&d.novaStock[i]>0?d.novaStock[i]:0);
+   f.novaTime=novas.map((n,i)=>Number.isFinite(d.novaTime?.[i])?Math.max(0,Math.min(n.seconds,d.novaTime[i])):0);
    for(const key of ['magazines','pressQueue']){
-     f[key]=ammo.map((_,t)=>f.plants[t+4]&&Number.isSafeInteger(d[key]?.[t])&&d[key][t]>0?d[key][t]:0);
+     f[key]=ammo.map((_,t)=>f.plants[t+shops.length]&&Number.isSafeInteger(d[key]?.[t])&&d[key][t]>0?d[key][t]:0);
    }
-   f.pressJobs=ammo.map((_,t)=>f.plants[t+4]&&Number.isFinite(d.pressJobs?.[t])&&d.pressJobs[t]>0?Math.min(pressTime,d.pressJobs[t]):0);
+   f.pressJobs=ammo.map((_,t)=>f.plants[t+shops.length]&&Number.isFinite(d.pressJobs?.[t])&&d.pressJobs[t]>0?Math.min(pressTime,d.pressJobs[t]):0);
    // Older saves only had one army. Assign it once, never per factory.
    const home=f.sites[current]?current:(Object.keys(f.sites)[0]??current);
    const lines=d.lines??{[home]:d};

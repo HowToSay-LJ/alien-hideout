@@ -156,7 +156,7 @@ export function factoryCombat(scene,resolve,save,toast){
    const totals=[0,0,0,0,0];
    for(const [key,size] of Object.entries(d.groups))totals[Number(key)>>12]+=size;
    const steel=d.plants[0]?' · 钢水 '+d.stock[11]+'（累计 '+d.smelted+'）'+(d.autoSteel&&!d.stock[3]&&!d.jobs[0]?'缺钢':''):'';
-   const badge=steel+totals.map((n,i)=>i>=2&&(n||d.tier===i)?' · '+ammo[i][0].replace('弹','兵')+' '+n:'').join('');
+   const badge=((d.novaStock[0]||d.novaTime[0]||d.stock[13])?' · G 光晶 '+(d.novaTime[0]?d.novaTime[0].toFixed(1)+'秒':d.novaStock[0]):'')+((d.novaStock[1]||d.novaTime[1]||d.stock[14])?' · Shift+G 星核 '+(d.novaTime[1]?d.novaTime[1].toFixed(1)+'秒':d.novaStock[1]):'')+steel+totals.map((n,i)=>i>=2&&(n||d.tier===i)?' · '+ammo[i][0].replace('弹','兵')+' '+n:'').join('');
    if(!site.built())return '星铸兵工厂 · '+site.hint()+' · '+countArmy(d)+' 随行兵'+badge+' · 左键主炮';
    const lack=missing(d,blueprint.cost);
    return '星铸兵工厂 · 随行 '+countArmy(d)+' 兵'+badge+' · '+ammo[d.tier][0]+' × '+d.magazines[d.tier]+' · '+(d.paused?'已暂停':processing(d,blueprint)?processing(d,blueprint):powerShortage(d,blueprint)?powerShortage(d,blueprint):lack.length?'缺 '+lack.map(i=>parts[i]).join('、'):(blueprint.seconds-d.progress).toFixed(1)+' 秒出兵')+' · '+site.hint()+' · 左键主炮 · 耐久 '+item.durability+(until>clock?' ｜ '+notice:'');

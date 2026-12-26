@@ -35,6 +35,7 @@ export function freshMission(index,found=[],seed,supplySeed){return{...(index===
 export function missionStarted(index,run){
  return !!(run.armoryRunId||run.found.length||run.shots||run.thirdExtra||run.hints||run.picked.length||run.timeLeft<LOADOUTS[index].seconds);
 }
+import {restoreCapsules} from './capsule-state.js';
 import {restoreFactories} from './factory-state.js';
 import {restoreRush} from './rush.js';
 export function restoreMission(index,total,stored){
@@ -54,6 +55,7 @@ export function restoreMission(index,total,stored){
  // a new challenge rolls supplies, independently of the alien layout.
  const supplySeed=s.rulesVersion>=4&&validSupplySeed?s.supplySeed:s.rulesVersion?0:undefined;
  const run=freshMission(index,found,seed,supplySeed);
+ if(s.capsules)run.capsules=restoreCapsules(s.capsules);
  if(s.factories)run.factories=restoreFactories(s.factories,s.floor??0);
  if(s.rushBlades)run.rushBlades=restoreRush(s.rushBlades);
  if(s.meleeDamage)run.meleeDamage=restoreHits(s.meleeDamage,total,found);
@@ -151,6 +153,7 @@ export function restoreMission(index,total,stored){
  run.machinePrecisionCaptures=integer(s.machinePrecisionCaptures,index>=9?found.length:0);
  run.nukePicked=Array.isArray(s.nukePicked)?[...new Set(s.nukePicked.filter(id=>run.picked.includes(id)&&hasNukeSupply(index,id,run.supplySeed,run.supplyVersion,run.editPlan)))]:[];
  run.nukeUsed=integer(s.nukeUsed,run.nukePicked.length*(1+contentsBonus(run.editPlan)));run.nukeBlasts=restoreNukeBlasts(s.nukeBlasts,run.nukeUsed,STAGES[index].floors||1);
+ if(s.novaBlasts)run.novaBlasts=[0,1].map(i=>restoreNukeBlasts(s.novaBlasts[i],2048,STAGES[index].floors||1));
  run.destroyedPickups=run.nukeBlasts.length&&Array.isArray(s.destroyedPickups)?[...new Set(s.destroyedPickups.filter(id=>!run.picked.includes(id)&&getSupplies(index,run.supplySeed,run.supplyVersion,run.editPlan).some(p=>p.id===id)))]:[];
  run.bombPicked=Array.isArray(s.bombPicked)?[...new Set(s.bombPicked.filter(id=>run.picked.includes(id)&&hasBombSupply(index,id,run.supplySeed,run.supplyVersion,run.editPlan)))]:[];
  run.bombUsed=integer(s.bombUsed,run.bombPicked.length*(1+contentsBonus(run.editPlan)));

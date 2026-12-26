@@ -20,9 +20,10 @@ export const recipes={
  rush:{wood:30,iron:90,steel:55,prism:6},
  bow:{wood:60,iron:80,steel:60,prism:8},
  magnet:{wood:60,iron:150,steel:90,prism:9},
- factory:{wood:45,iron:120,steel:75,prism:7}
+ factory:{wood:45,iron:120,steel:75,prism:7},
+ capsule:{wood:55,iron:88,steel:36,prism:3}
 };
-export const tier=kind=>['magnet','factory'].includes(kind)?'工厂':kind==='jiang'?'进阶':recipes[kind].prism?'传说':recipes[kind].steel?'进阶':'普通';
+export const tier=kind=>['magnet','factory','capsule'].includes(kind)?'工厂':kind==='jiang'?'进阶':recipes[kind].prism?'传说':recipes[kind].steel?'进阶':'普通';
 export function stock(w,key){
  const n=w.forgeMaterials?.[key];
  return Number.isSafeInteger(n)&&n>0?n:0;
